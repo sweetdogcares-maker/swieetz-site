@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swieetz Foods</title>
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#1c1917;--mut:#6b5f55;--line:#eadfd2;--acc:#5b21b6;--accink:#fff;--soft:#f3e8ff}
+@media (prefers-color-scheme:dark){:root{--bg:#17121f;--card:#221a2e;--ink:#f5eefc;--mut:#b9aacb;--line:#3a2d4d;--acc:#a78bfa;--accink:#17121f;--soft:#2d2140}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+a{color:var(--acc)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+h1{margin:0}h2{margin:24px 0 8px;font-size:18px}
+.mut{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:16px;margin:12px 0;font-weight:600}
+.banner{background:var(--soft);border-radius:14px;padding:12px;margin:14px 0;font-weight:600}
+.card{display:flex;gap:12px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.card.off{opacity:.5}
+.right{text-align:right}
+.qty{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}
+.tag{margin-left:8px;font-size:12px;color:var(--acc);font-weight:700}
+button{font:inherit;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
+.go{background:var(--acc);color:var(--accink);border:0;font-weight:700}
+.warn{color:#c2410c;font-size:13px}
+.how li{margin:8px 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Swieetz Foods</h1>
+  <p class="mut">Good Food, Sweet Moments · Ugbomro, Warri<br>Open 12 noon to 10pm · Delivery or pickup</p>
+  <div class="tabs"><a href="#menu">Menu</a><a href="#how">How it works</a><a href="#reviews">Reviews</a></div>
+  <div id="banner"></div>
+  <div id="menu">Loading the menu...</div>
+  <div id="how" hidden>
+    <h2>Ordering</h2>
+    <ol class="how">
+      <li><b>Pick your food.</b> The menu is split into sections. We take orders from 12 noon to 10pm.</li>
+      <li><b>Build your soup.</b> Every soup comes with a swallow, Eba or Fufu, and you can add a protein.</li>
+      <li><b>Delivery or pickup.</b> Delivery is ₦1,000 to ₦2,000 depending on your area. Pickup has no delivery fee: collect from our kitchen in Ugbomro, Warri.</li>
+      <li><b>Pay online.</b> You get a message at each stage: being prepared, on the way and delivered.</li>
+      <li><b>Follow your rider.</b> See where your rider is on the map until the food reaches you.</li>
+      <li><b>Rate your order.</b> Once your food is delivered, leave stars and a short comment. Reviews show your first name only.</li>
+    </ol>
+    <h2>Signing up</h2>
+    <ol class="how">
+      <li>Tap Sign up and enter your phone number.</li>
+      <li>Type in the code we send by SMS. One account per phone number.</li>
+      <li>Add your name and pick an avatar.</li>
+      <li>Invited by a friend? Open their link or type their referral code so they earn from your orders.</li>
+    </ol>
+    <h2>Bonuses</h2>
+    <ul class="how">
+      <li><b>Refer and earn.</b> Share your personal link. You get 10% of the food value of every order your referrals place, for as long as they keep ordering.</li>
+      <li><b>Food credit.</b> Your earnings are food credit, not cash. Once you reach ₦3,000 you can use it to pay for a meal.</li>
+      <li><b>Weekly treat.</b> Place any 3 orders in a week, however far apart, and choose a free hotdog with a chilled Sprite, or two meat pies.</li>
+      <li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your weekly treat.</li>
+      <li>You cannot refer yourself.</li>
+    </ul>
+    <h2>Is it safe?</h2>
+    <ul class="how">
+      <li>Payments go through a trusted payment partner. We never store your card details.</li>
+      <li>Your orders, credit and account changes are recorded, so any problem can be checked.</li>
+    </ul>
+    <h2>Need help?</h2>
+    <p>Call or message us on WhatsApp: <a href="https://wa.me/2348135385076">08135385076</a>. We are in Ugbomro, Warri.</p>
+  </div>
+  <div id="reviews" hidden></div>
+</div>
+<div id="bar"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://azocqswacwvhwpayntka.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KBo8Y8O25FQTdMcNxfCBoA_61_y0XT9';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (id) => document.getElementById(id);
+const naira = (n) => '₦' + n.toLocaleString('en-NG');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hhmm = (t) => t.slice(0, 5);
+const nowLagos = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false });
+
+let items = [], cart = {}, weather = null;
+const byId = (id) => items.find((i) => i.id == id);
+const countIn = (sec) => Object.entries(cart).filter(([id]) => byId(id).section === sec).reduce((a, [, q]) => a + q, 0);
+
+function change(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  const hasSoup = Object.keys(cart).some((k) => byId(k).section === 'Native Soups');
+  if (!hasSoup) Object.keys(cart).forEach((k) => { if (byId(k).needs_soup) delete cart[k]; });
+  draw();
+}
+
+function draw() {
+  const now = nowLagos();
+  const soups = countIn('Native Soups'), swallows = countIn('Swallow');
+  const groups = new Map();
+  items.forEach((i) => { const s = i.section || 'Other'; if (!groups.has(s)) groups.set(s, []); groups.get(s).push(i); });
+  let html = '';
+  groups.forEach((list, name) => {
+    html += '<h2>' + esc(name) + '</h2>';
+    list.forEach((i) => {
+      const open = now >= hhmm(i.available_from) && now < hhmm(i.available_to);
+      const blocked = i.needs_soup && soups === 0;
+      const q = cart[i.id] || 0;
+      const pick = weather && weather.mode === i.season;
+      html += '<div class="card' + (open ? '' : ' off') + '"><div><b>' + esc(i.name) + '</b>' +
+        (pick ? '<span class="tag">Today’s pick</span>' : '') +
+        '<div class="mut">' + (i.description ? esc(i.description) + ' · ' : '') +
+        (open ? 'Available now' : 'Available from ' + hhmm(i.available_from)) +
+        (blocked && open ? ' · Add a soup first' : '') + '</div></div>' +
+        '<div class="right"><b>' + naira(i.price) + '</b><div class="qty">' +
+        (q > 0 ? '<button data-id="' + i.id + '" data-d="-1">−</button><span>' + q + '</span>' : '') +
+        '<button data-id="' + i.id + '" data-d="1"' + (!open || blocked ? ' disabled' : '') + '>' + (q > 0 ? '+' : 'Add') + '</button>' +
+        '</div></div></div>';
+    });
+  });
+  $('menu').innerHTML = html;
+  const lines = Object.values(cart).reduce((a, q) => a + q, 0);
+  const total = Object.entries(cart).reduce((a, [id, q]) => a + byId(id).price * q, 0);
+  const need = soups > 0 && swallows < soups;
+  $('bar').innerHTML = lines && (location.hash || '#menu') === '#menu'
+    ? '<div class="bar"><div><b>' + naira(total) + '</b>' + (need ? '<div class="warn">Pick a swallow (Eba or Fufu) for each soup.</div>' : '') +
+      '</div><button class="go"' + (need ? ' disabled' : '') + '>Checkout (coming soon)</button></div>'
+    : '';
+}
+
+document.addEventListener('click', (e) => {
+  const id = e.target.getAttribute && e.target.getAttribute('data-id');
+  if (id) change(id, +e.target.getAttribute('data-d'));
+});
+
+function route() {
+  const h = (location.hash || '#menu').slice(1);
+  ['menu', 'how', 'reviews'].forEach((s) => { $(s).hidden = s !== h; });
+  $('banner').hidden = h !== 'menu';
+  draw();
+}
+window.addEventListener('hashchange', route);
+
+async function load() {
+  const { data, error } = await db.from('menu_items').select('*').eq('active', true).order('id');
+  if (error || !data) { $('menu').textContent = 'Could not load the menu. Check the Supabase URL and key at the top of this file.'; return; }
+  items = data;
+  route();
+  try {
+    const r = await fetch('/.netlify/functions/weather');
+    if (r.ok) {
+      weather = await r.json();
+      const t = weather.temp;
+      const msg = weather.mode === 'hot' ? 'It’s ' + t + '° in Warri. Add a chilled drink to your meal.'
+        : weather.mode === 'cold' ? 'It’s ' + t + '° and cool in Warri. Hot soups are perfect today.'
+        : 'It’s ' + t + '° in Warri today.';
+      $('banner').innerHTML = '<div class="banner">' + msg + '</div>';
+      draw();
+    }
+  } catch (e) {}
+  const rv = await db.from('public_reviews').select('first_name, rating, comment, created_at').order('created_at', { ascending: false }).limit(50);
+  const list = rv.data || [];
+  const avg = list.length ? (list.reduce((a, r) => a + r.rating, 0) / list.length).toFixed(1) : null;
+  $('reviews').innerHTML = '<h2>Reviews</h2>' + (avg ? '<p><b>' + avg + '</b> out of 5 · ' + list.length + ' reviews</p>' : '<p class="mut">No reviews yet. Order and be the first to rate us.</p>') +
+    list.map((r) => '<div class="card"><div><b>' + esc(r.first_name) + '</b><span class="tag">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</span>' +
+      (r.comment ? '<div>' + esc(r.comment) + '</div>' : '') + '<div class="mut">' + new Date(r.created_at).toLocaleDateString('en-GB') + '</div></div></div>').join('');
+}
+load();
+</script>
+</body>
+</html>
