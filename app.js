@@ -12,14 +12,14 @@ try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e)
 const PHRASE = 'It’s more than just food, it’s a Swieetz experience';
 const PACK = 300; // takeaway pack per plate of food (not snacks or drinks)
 const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods' };
-const NAV = [['home', 'index.html', 'Home', '🏠'], ['menu', 'menu.html', 'Menu', '🍽️'], ['plan', 'plan.html', 'Meal Plan', '📅'], ['wallet', 'wallet.html', 'Wallet', '👛'], ['refer', 'refer.html', 'Refer', '🎁'], ['account', 'account.html', 'Account', '👤']];
+const NAV = [['home', 'index.html', 'Home', 'home'], ['menu', 'menu.html', 'Menu', 'menu'], ['plan', 'plan.html', 'Meal Plan', 'plan'], ['wallet', 'wallet.html', 'Wallet', 'wallet'], ['refer', 'refer.html', 'Refer', 'gift'], ['account', 'account.html', 'Account', 'user']];
 const GROUPS = ['Native', 'Continental', 'Snacks', 'Drinks'];
-const GICON = { Native: '🍲', Continental: '🍗', Snacks: '🌯', Drinks: '🥤' };
-const GBLURB = { Native: 'Soups, swallow, Banga rice, Abacha and more', Continental: 'Grills, platters, rice and salads', Snacks: 'Shawarma, meat pie and small chops', Drinks: 'Chilled drinks, yoghurt and tiger nut' };
+const GICON = { Native: 'pot', Continental: 'plate', Snacks: 'wrap', Drinks: 'cup' };
+const GBLURB = { Native: 'Soups, swallow, Banga rice, Abacha and more', Continental: 'Grills, platters, rice and salads', Snacks: 'Shawarma, meat pie, parfaits and small chops', Drinks: 'Chilled drinks, yoghurt and tiger nut' };
 const SEC_ORDER = {
   Native: ['Soups', 'Swallow', 'Proteins', 'Rice & Abacha', 'Pepper Soup', 'Add-ons'],
   Continental: ['Big Grilled Meals', 'Grilled Extras', 'Platters', 'Chicken Salad', 'Rice & Pasta', 'Add-ons'],
-  Snacks: ['Shawarma', 'Small Chops', 'Pies & Fruit'],
+  Snacks: ['Shawarma', 'Small Chops', 'Pies & Fruit', 'Parfaits'],
   Drinks: ['Drinks']
 };
 const HINTS = { 'Swallow': 'Pick one swallow for each soup.', 'Proteins': 'Add to your soup.', 'Add-ons': 'Add to a meal.' };
@@ -41,7 +41,23 @@ const PLANS = {
     D: [['Goat Meat Pepper Soup'], ['Egusi Soup', 'Eba', 'Fish', 'Cow Leg'], ['Big Grilled Chicken Lap, Chips & Salad'], ['Banga Soup', AK, 'Dried Catfish'], ['Large Gizzard Kebabs, Chips & Salad'], ['Owho Soup', 'Eba', 'Cow Leg', 'Beef'], ['Medium Grilled Turkey, Chips & Salad']]
   }
 };
-const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2a0a55" stroke="#ffc83a" stroke-width="2.5"/><path d="M24 24m-9 0a9 9 0 1 1 9 9a5 5 0 1 1 5-5a3 3 0 1 1-3 3" fill="none" stroke="#ff3d9a" stroke-width="3" stroke-linecap="round"/></svg>';
+const ICONS = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  menu: '<path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-3 5-3 8h3v10"/>',
+  plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  wallet: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7a2 2 0 0 1 2-2h13v2"/><circle cx="16.5" cy="13.5" r="1.2"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8C10 4 6 5 7 8c.6 1.6 3 1 5 0zM12 8c2-4 6-3 5 0-.6 1.6-3 1-5 0z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  bag: '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  pin: '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pot: '<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-3z"/><path d="M3 11h18M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',
+  plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
+  wrap: '<path d="M5 20l7-16 7 16z"/><path d="M8.500 13h7"/>',
+  cup: '<path d="M6 4h12l-1.500 16h-9z"/><path d="M6.500 9h11"/>'
+};
+const ic = (n) => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2e1650"/><circle cx="24" cy="24" r="19.500" fill="none" stroke="#c9a24b" stroke-width="1.2"/><path d="M24 24m-8 0a8 8 0 1 1 8 8a4.500 4.500 0 1 1 4.500-4.500a2.500 2.500 0 1 1-2.500 2.500" fill="none" stroke="#f3e6c4" stroke-width="2.400" stroke-linecap="round"/></svg>';
 
 /* ---------- helpers ---------- */
 const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
@@ -104,11 +120,11 @@ function change(id, d) {
 function shell() {
   document.title = TITLES[PAGE] || 'Swieetz Foods';
   const links = NAV.map((n) => '<a href="' + n[1] + '"' + (n[0] === PAGE ? ' class="on"' : '') + '>' + n[2] + '</a>').join('');
-  const bl = NAV.filter((n) => n[0] !== 'refer').map((n) => '<a href="' + n[1] + '"' + (n[0] === PAGE ? ' class="on"' : '') + '><span aria-hidden="true">' + n[3] + '</span>' + n[2] + '</a>').join('');
+  const bl = NAV.filter((n) => n[0] !== 'refer').map((n) => '<a href="' + n[1] + '"' + (n[0] === PAGE ? ' class="on"' : '') + '>' + ic(n[3]) + n[2] + '</a>').join('');
   $('app').innerHTML =
-    '<header class="top"><div class="topin"><a class="logo" href="index.html" aria-label="Swieetz Foods home">' + LOGO + '<span class="wm">Swieetz<b>FOODS</b></span></a>' +
+    '<header class="top"><div class="topin"><a class="logo" href="index.html" aria-label="Swieetz Foods home">' + LOGO + '<span class="wm">Swieetz<b>Foods</b></span></a>' +
     '<nav class="dnav" aria-label="Main">' + links + '</nav>' +
-    '<a class="cartpill" href="checkout.html" aria-label="Open your cart"><span aria-hidden="true">🛒</span><span id="cc">0</span><span id="ct"></span></a></div></header>' +
+    '<a class="cartpill" href="checkout.html" aria-label="Open your cart">' + ic('bag') + '<span id="cc" hidden>0</span><span id="ct">Cart</span></a></div></header>' +
     '<main id="main"></main>' +
     '<footer class="foot"><div class="wrapx"><div class="fgrid">' +
     '<div><h4>Swieetz Foods</h4><p>Good food, sweet moments.<br>Ugbomro, Warri, Delta State.</p></div>' +
@@ -121,8 +137,9 @@ function shell() {
 
 function updateHeader() {
   const lines = cartLines();
+  $('cc').hidden = !lines;
   $('cc').textContent = lines;
-  $('ct').textContent = lines ? naira(cartTotal()) : '';
+  $('ct').textContent = lines ? naira(cartTotal()) : 'Cart';
   const fb = $('floatbar');
   if (PAGE === 'menu' && lines) {
     const need = countIn('Soups') > 0 && countIn('Swallow') < countIn('Soups');
@@ -136,16 +153,16 @@ function updateHeader() {
 /* ---------- shared pieces ---------- */
 const pagehead = (eyebrow, title, lead) => '<section class="pagehead"><div class="wrapx"><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1>' + (lead ? '<p>' + lead + '</p>' : '') + '</div></section>';
 const inner = (html) => '<div class="inner"><div class="wrapx">' + html + '</div></div>';
-const gate = (title) => '<div class="card empty"><h2 class="ctitle">' + title + '</h2><p>Sign up or log in to see this page.</p><a class="btn pink" href="account.html">Sign up or log in</a></div>';
+const gate = (title) => '<div class="card empty"><h2 class="ctitle" style="border:0">' + title + '</h2><p>Sign up or log in to see this page.</p><a class="btn pink" href="account.html">Sign up or log in</a></div>';
 
-function weatherBanner() {
+function weatherText() {
   if (!weather) return '';
   const t = weather.temp;
-  const msg = weather.mode === 'hot' ? 'It’s ' + t + '° in Warri. Add a chilled drink to your meal.'
+  return weather.mode === 'hot' ? 'It’s ' + t + '° in Warri. Add a chilled drink to your meal.'
     : weather.mode === 'cold' ? 'It’s ' + t + '° and cool in Warri. Hot soups are perfect today.'
     : 'It’s ' + t + '° in Warri today.';
-  return '<div class="wbanner">' + msg + '</div>';
 }
+const weatherBanner = () => weather ? '<div class="wbanner">' + weatherText() + '</div>' : '';
 
 function qtyControls(i, q, dis) {
   return q > 0
@@ -160,54 +177,66 @@ function itemRow(i) {
   const q = cart[i.id] || 0;
   const pick = weather && weather.mode === i.season;
   const why = i.needs_soup ? 'Add a soup first' : 'Add a meal first';
-  const status = open ? (blocked ? why : 'Available now') : (now < hhmm(i.available_from) ? 'Available from ' + fmt12(i.available_from) : 'Back tomorrow at ' + fmt12(i.available_from));
-  return '<div class="item' + (open ? '' : ' off') + '"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
+  const avail = open
+    ? (blocked ? '<span class="avail">' + why + '</span>' : '<span class="avail ok">Available now</span>')
+    : '<span class="avail">' + (now < hhmm(i.available_from) ? 'Available from ' + fmt12(i.available_from) : 'Back tomorrow at ' + fmt12(i.available_from)) + '</span>';
+  const img = i.photo_url ? '<img class="thumb" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '';
+  return '<div class="item' + (open ? '' : ' off') + (img ? ' hasimg' : '') + '">' + img + '<div class="ibody"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
     (i.description ? '<div class="desc">' + esc(i.description) + '</div>' : '') +
-    '<div class="sub"><span class="note">' + status + '</span>' + (pick ? '<span class="tagpick">Today’s pick</span>' : '') +
-    '<div class="qty">' + qtyControls(i, q, !open || blocked ? ' disabled' : '') + '</div></div></div>';
+    '<div class="sub">' + avail + (pick ? '<span class="tagpick">Today’s pick</span>' : '') +
+    '<div class="qty">' + qtyControls(i, q, !open || blocked ? ' disabled' : '') + '</div></div></div></div>';
 }
 
 /* ---------- home ---------- */
 function renderHome() {
   const open = isShopOpen();
-  const mq = ['Good food, sweet moments', 'Delivery or pickup', 'Earn 10% when friends order', PHRASE, 'Fresh native and continental dishes'];
-  const mqHtml = mq.map((m) => '<span>' + m + '</span><span>✦</span>').join('');
-  const favs = ['Jollof Rice', 'Egusi Soup', 'Chicken Shawarma', 'Big Grilled Chicken Lap, Chips & Salad'].map(byName).filter(Boolean);
   const now = nowLagos();
+  const preview = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', 'Big Grilled Chicken Lap, Chips & Salad', '250ml Exotic Parfait'].map(byName).filter(Boolean);
+  const favs = ['Jollof Rice', 'Egusi Soup', 'Chicken Shawarma', '250ml Exotic Parfait'].map(byName).filter(Boolean);
   $('main').innerHTML =
-    '<section class="hero"><div class="floaters" aria-hidden="true"><span>🍗</span><span>🌶️</span><span>🍲</span><span>🥤</span></div><div class="wrapx hero-in">' +
-    '<span class="pill' + (open ? '' : ' shut') + '">' + (open ? 'Open now · until 10pm' : 'Closed · opens 12 noon') + '</span>' +
-    '<h1>Good food,<span class="script">Sweet Moments</span></h1>' +
-    '<p class="lead">Native dishes, grills, shawarma and chilled drinks, cooked fresh in Ugbomro and delivered across Warri.</p>' +
+    '<section class="hero"><div class="wrapx herogrid"><div>' +
+    '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · opens 12 noon') + '</span>' +
+    '<p class="eyebrow">Ugbomro · Warri</p>' +
+    '<h1>Good food,<br><em>sweet moments.</em></h1>' +
+    '<p class="lead">Native dishes, grills, shawarma and chilled drinks, prepared fresh in Ugbomro and delivered across Warri.</p>' +
     '<div class="cta"><a class="btn gold" href="menu.html">Order now</a><a class="btn ghost" href="how-it-works.html">How it works</a></div>' +
-    (weather ? '<div class="wb">' + weatherBanner().replace(/<[^>]+>/g, '') + '</div>' : '') +
-    '</div></section>' +
-    '<div class="marquee" aria-hidden="true"><div>' + mqHtml + mqHtml + '</div></div>' +
-    '<section class="band dark"><div class="wrapx"><p class="eyebrow">Explore the menu</p><h2>Pick your craving</h2>' +
-    '<div class="cats">' + GROUPS.map((g) => '<a class="cat" href="menu.html#' + g.toLowerCase() + '"><span class="ico" aria-hidden="true">' + GICON[g] + '</span><h3>' + g + '</h3><p>' + GBLURB[g] + '</p></a>').join('') + '</div></div></section>' +
-    (favs.length ? '<section class="band light"><div class="wrapx"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2><div class="picks">' +
+    (weather ? '<p class="wline">' + weatherText() + '</p>' : '') +
+    '<ul class="facts"><li>' + ic('clock') + '12 noon to 10pm</li><li>' + ic('pin') + 'Delivery from ₦1,200</li><li>' + ic('bag') + 'Pickup available</li></ul></div>' +
+    '<div><div class="mcard"><p class="mtag">Fresh from our kitchen</p><h2>Today at Swieetz</h2>' +
+    preview.map((i) => '<div class="mrow"><span>' + esc(i.name) + '</span><i></i><b>' + naira(i.price) + '</b></div>').join('') +
+    '<a class="mlink" href="menu.html">View the full menu →</a></div></div></div></section>' +
+
+    '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">The menu</p><h2>Everything we serve, beautifully organised</h2><p>Four sections, one clear menu. Tap a section to jump straight in.</p></div>' +
+    '<div class="tiles">' + GROUPS.map((g, n) => '<a class="tile" href="menu.html#' + g.toLowerCase() + '"><span class="tn"><span>0' + (n + 1) + '</span></span><span class="ib">' + ic(GICON[g]) + '</span><h3>' + g + '</h3><p>' + GBLURB[g] + '</p><span class="go2">Explore →</span></a>').join('') + '</div></div></section>' +
+
+    '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">How it works</p><h2>From menu to doorstep in three steps</h2></div><div class="steps3">' +
+    '<div class="st"><b>01</b><h3>Choose your meal</h3><p>Browse the menu, build your soup with a swallow and a protein, and add your drinks.</p></div>' +
+    '<div class="st"><b>02</b><h3>Delivery or pickup</h3><p>We deliver across Ugbomro and nearby areas, or you can collect from our kitchen.</p></div>' +
+    '<div class="st"><b>03</b><h3>Earn as you eat</h3><p>Collect food credit when friends order and a free treat every week you order three times.</p></div></div></div></section>' +
+
+    (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
-        const open2 = isOpen(i, now), blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
-        return '<div class="pickcard"><span class="ico" aria-hidden="true">' + (GICON[i.grp] || '🍽️') + '</span><h3>' + esc(i.name) + '</h3><span class="note">' + (open2 ? 'Available now' : 'Available from ' + fmt12(i.available_from)) + '</span>' +
-          '<div class="row2"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart[i.id] || 0, !open2 || blocked ? ' disabled' : '') + '</div></div></div>';
-      }).join('') + '</div><p style="margin-top:22px"><a class="btn pink" href="menu.html">See the full menu</a></p></div></section>' : '') +
-    '<section class="band light" style="padding-top:0"><div class="wrapx"><p class="eyebrow">Why Swieetz</p><h2>Made to feel like an experience</h2><div class="features">' +
-    '<div class="feat"><span class="ico" aria-hidden="true">🍲</span><h3>Cooked fresh</h3><p>Native and continental dishes prepared for your order, with soups built your way.</p></div>' +
-    '<div class="feat"><span class="ico" aria-hidden="true">📍</span><h3>Delivery or pickup</h3><p>We deliver across Ugbomro and nearby areas, or you can collect from our kitchen.</p></div>' +
-    '<div class="feat"><span class="ico" aria-hidden="true">🎁</span><h3>Rewards that add up</h3><p>Earn food credit when friends order, plus a free treat every week you order 3 times.</p></div></div></div></section>' +
-    '<section class="band dark"><div class="wrapx"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2><div class="rewards">' +
+        const o = isOpen(i, now), blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
+        return '<div class="pick"><div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
+          '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart[i.id] || 0, !o || blocked ? ' disabled' : '') + '</div></div></div>';
+      }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html">See the full menu</a></p></div></section>' : '') +
+
+    '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
     '<div class="rcard"><h3>Refer and earn 10%</h3><p>Share your link and earn 10% of the food value of every order your friends place, for as long as they keep ordering.</p><a class="btn gold" href="refer.html">Get my link</a></div>' +
     '<div class="rcard"><h3>Your weekly treat</h3><p>Place any 3 orders in a week and enjoy a free hotdog with a chilled Sprite, or two meat pies.</p><a class="btn ghost" href="wallet.html">See my progress</a></div></div></div></section>' +
-    '<section class="band pinkband"><div class="wrapx"><p class="big-phrase">' + PHRASE + '</p><a class="btn gold" href="menu.html">Start your order</a></div></section>';
+
+    '<section class="quote"><div class="wrapx"><span></span><p>' + PHRASE + '.</p></div></section>' +
+    '<section class="ctaband"><div class="wrapx"><h2>Hungry? Your table is ready.</h2><a class="btn gold" href="menu.html">Start your order</a></div></section>';
 }
 
 /* ---------- menu ---------- */
 function renderMenu() {
   const names = GROUPS.filter((g) => items.some((i) => i.grp === g));
   const show = menuFilter === 'All' ? names : names.filter((g) => g === menuFilter);
-  const chips = ['All'].concat(names).map((n) => '<button class="fchip' + (n === menuFilter ? ' on' : '') + '" data-filter="' + n + '">' + (GICON[n] ? GICON[n] + ' ' : '') + n + '</button>').join('');
+  const chips = '<button class="fchip' + (menuFilter === 'All' ? ' on' : '') + '" data-filter="All">All</button>' +
+    names.map((n) => '<button class="fchip' + (n === menuFilter ? ' on' : '') + '" data-filter="' + n + '">' + ic(GICON[n]) + n + '</button>').join('');
   let html = pagehead('Fresh daily · 12 noon to 10pm', 'Our Menu', 'Choose from our sections below. Every soup comes with a swallow, and takeaway packs are added for you.') +
-    '<div class="inner"><div class="filters"><div class="wrapx fin">' + chips + '</div></div><div class="wrapx">' +
+    '<div class="filters"><div class="wrapx fin">' + chips + '</div></div><div class="inner" style="padding-top:18px"><div class="wrapx">' +
     weatherBanner() + (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '');
   show.forEach((g) => {
     const list = items.filter((i) => i.grp === g);
@@ -215,7 +244,7 @@ function renderMenu() {
     list.forEach((i) => { const s = i.section || 'Other'; if (!secs.has(s)) secs.set(s, []); secs.get(s).push(i); });
     const order = SEC_ORDER[g] || [];
     const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-    html += '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span aria-hidden="true">' + GICON[g] + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
+    html += '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
     keys.forEach((k) => {
       html += '<div class="card' + (g === 'Drinks' || g === 'Snacks' ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (HINTS[k] ? '<p class="hint">' + HINTS[k] + '</p>' : '') + secs.get(k).map(itemRow).join('') + '</div>';
     });
@@ -230,7 +259,7 @@ function renderCheckout() {
   const ids = Object.keys(cart);
   let body;
   if (!ids.length) {
-    body = '<div class="card empty"><h2 class="ctitle">Your cart is empty</h2><p>Add something tasty from the menu.</p><a class="btn pink" href="menu.html">Browse the menu</a></div>';
+    body = '<div class="card empty"><h2 class="ctitle" style="border:0">Your cart is empty</h2><p>Add something tasty from the menu.</p><a class="btn pink" href="menu.html">Browse the menu</a></div>';
   } else {
     const soups = countIn('Soups'), sw = countIn('Swallow');
     const need = soups > 0 && sw < soups;
@@ -246,17 +275,17 @@ function renderCheckout() {
     }).join('');
     const feeText = !delivery ? 'Free' : zone ? naira(fee) : 'Choose your area';
     body = '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
-      (packs ? '<div class="line" style="padding-top:10px"><span class="nm">Takeaway ' + (packs === 1 ? 'pack' : 'packs') + ' × ' + packs + '</span><span class="dots"></span><span class="pr">' + naira(packs * PACK) + '</span></div>' : '') +
+      (packs ? '<div class="line" style="padding-top:12px"><span class="nm">Takeaway ' + (packs === 1 ? 'pack' : 'packs') + ' × ' + packs + '</span><span class="dots"></span><span class="pr">' + naira(packs * PACK) + '</span></div>' : '') +
       '<div class="line"><span class="nm">Delivery fee' + (delivery && zone ? ' · ' + esc(zone.name) : '') + '</span><span class="dots"></span><span class="pr">' + feeText + '</span></div>' +
       '<div class="line total"><span class="nm">Total</span><span class="dots"></span><span class="pr">' + naira(total) + '</span></div>' +
       (need ? '<p class="msg bad">Pick a swallow (Eba or Akpu) for each soup. <a href="menu.html#native">Back to the menu</a></p>' : '') + '</div>' +
-      '<div class="card gold"><h2 class="ctitle">Delivery or pickup</h2><div class="goals"><button class="fchip' + (delivery ? ' on' : '') + '" data-ful="delivery">Delivery</button><button class="fchip' + (!delivery ? ' on' : '') + '" data-ful="pickup">Pickup · free</button></div>' +
+      '<div class="card gold"><h2 class="ctitle">Delivery or pickup</h2><div class="goals" style="margin-top:14px"><button class="fchip' + (delivery ? ' on' : '') + '" data-ful="delivery">Delivery</button><button class="fchip' + (!delivery ? ' on' : '') + '" data-ful="pickup">Pickup · free</button></div>' +
       (delivery
         ? (zones.length
           ? '<label class="field"><span>Your area</span><select id="f-zone"><option value="">Choose your area</option>' + zones.map((z) => '<option value="' + z.id + '"' + (z.id == zoneId ? ' selected' : '') + '>' + esc(z.name) + ' · ' + naira(z.fee) + '</option>').join('') + '</select></label><p class="note">The delivery fee depends on your area.</p>'
           : '<p class="msg bad">Delivery areas could not be loaded. Please refresh the page.</p>')
         : '<p class="note">Collect from our kitchen in Ugbomro, Warri.</p>') +
-      '<p style="margin-top:16px"><button class="btn pink" disabled>Pay online (coming soon)</button></p></div></div>';
+      '<p style="margin-top:18px"><button class="btn pink" disabled>Pay online (coming soon)</button></p></div></div>';
   }
   $('main').innerHTML = pagehead('Almost there', 'Checkout', '') + inner(body);
 }
@@ -297,11 +326,11 @@ function renderPlan() {
   let html = (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') +
     '<div class="goals">' + Object.keys(GOALS).map((k) => '<button class="fchip' + (k === goal ? ' on' : '') + '" data-goal="' + k + '">' + GOALS[k] + '</button>').join('') + '</div>' +
     '<div class="card gold"><h2 class="ctitle">Right now</h2>' +
-    (sug.length ? '<p class="note">Suggested for your ' + GOALS[goal].toLowerCase() + ' goal, ' + (slot === 'L' ? 'lunch' : 'dinner') + ':</p>' + planRow('Today’s pick', sug) : '') +
+    (sug.length ? '<p class="note" style="margin-top:12px">Suggested for your ' + GOALS[goal].toLowerCase() + ' goal, ' + (slot === 'L' ? 'lunch' : 'dinner') + ':</p>' + planRow('Today’s pick', sug) : '') +
     (tips.length ? '<ul class="tips">' + tips.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</div>' +
-    '<div class="grid" style="margin-top:18px">' +
+    '<div class="grid" style="margin-top:20px">' +
     DAYS.map((d, idx) => '<div class="card"><h2 class="ctitle">' + d + (idx === today ? ' · today' : '') + '</h2>' + planRow('Lunch', pickCombo(PLANS[goal].L, idx)) + planRow('Dinner', pickCombo(PLANS[goal].D, idx)) + '</div>').join('') + '</div>' +
-    '<p class="note" style="margin-top:20px">Plans are built from our current menu and change each day. Calories are not listed on the menu yet, so each goal uses lighter or heavier choices instead.</p>';
+    '<p class="note" style="margin-top:22px">Plans are built from our current menu and change each day. Calories are not listed on the menu yet, so each goal uses lighter or heavier choices instead.</p>';
   $('main').innerHTML = pagehead(PHRASE, 'Meal Plan', 'A weekly timetable and daily suggestions built from what we are serving, matched to your goal.') + inner(html);
 }
 function addMany(list) {
@@ -351,8 +380,8 @@ function renderAccount() {
     body = '<div class="twocol">' + form + '<div class="card gold"><h2 class="ctitle">Why join?</h2><ul class="plain"><li>Earn 10% food credit when friends order.</li><li>Get a free treat after 3 orders in a week.</li><li>Pick an avatar and get meal plans for your goals.</li><li>Order for loved ones and rate your meals.</li></ul></div></div>';
   } else {
     const name = (profile && profile.name) || '';
-    body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">+' + esc((user.phone || '').replace('+', '')) + '</div></div></div>' +
-      '<p class="note" style="margin-top:14px">Pick an avatar</p><div class="avs">' + AVATARS.map((a) => '<button class="av' + (profile && profile.avatar === a ? ' on' : '') + '" data-av="' + a + '" aria-label="Choose avatar ' + a + '">' + a + '</button>').join('') + '</div>' +
+    body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me" style="margin-top:14px"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">+' + esc((user.phone || '').replace('+', '')) + '</div></div></div>' +
+      '<p class="note" style="margin-top:16px">Pick an avatar</p><div class="avs">' + AVATARS.map((a) => '<button class="av' + (profile && profile.avatar === a ? ' on' : '') + '" data-av="' + a + '" aria-label="Choose avatar ' + a + '">' + a + '</button>').join('') + '</div>' +
       '<label class="field"><span>Your name</span><input id="f-myname" value="' + esc(name) + '"></label>' +
       (auth.msg ? '<p class="msg' + (auth.bad ? ' bad' : ' good') + '">' + esc(auth.msg) + '</p>' : '') +
       '<div class="actions"><button class="btn pink" data-act="savename">Save name</button><button class="btn outline" data-act="logout">Log out</button></div></div>' +
@@ -376,12 +405,12 @@ async function renderWallet() {
   const orders = typeof l.data === 'number' ? l.data : 0;
   const labels = { cashback_earned: 'Referral cashback', cashback_spent: 'Used on an order', cashback_reversed: 'Cashback reversed' };
   const txs = t.data || [];
-  draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Food credit</h2><div class="balance"><div class="note" style="color:inherit">Your balance</div><div class="big">' + naira(bal) + '</div>' +
+  draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Food credit</h2><div class="balance"><div class="note">Your balance</div><div class="big">' + naira(bal) + '</div>' +
     '<div class="meter"><i style="width:' + pct + '%"></i></div><div>' + (left > 0 ? naira(left) + ' more to unlock. You can use credit on food once you reach ₦3,000.' : 'You can use your credit to pay for your next meal.') + '</div></div>' +
     '<p class="note">Food credit can only be spent on food. It cannot be withdrawn as cash.</p></div>' +
-    '<div class="card"><h2 class="ctitle">Weekly treat</h2><b>' + Math.min(orders, 3) + ' of 3 orders this week</b><div class="dotsrow">' + [0, 1, 2].map((i) => '<div class="dt' + (orders > i ? ' f' : '') + '"></div>').join('') + '</div>' +
+    '<div class="card"><h2 class="ctitle">Weekly treat</h2><p style="margin:14px 0 0"><b>' + Math.min(orders, 3) + ' of 3 orders this week</b></p><div class="dotsrow">' + [0, 1, 2].map((i) => '<div class="dt' + (orders > i ? ' f' : '') + '"></div>').join('') + '</div>' +
     '<p class="note">Any 3 orders in a week earns a free hotdog with a chilled Sprite, or two meat pies.</p></div></div>' +
-    '<div class="card" style="margin-top:18px"><h2 class="ctitle">History</h2>' +
+    '<div class="card" style="margin-top:20px"><h2 class="ctitle">History</h2>' +
     (txs.length ? txs.map((x) => '<div class="tx line"><span class="nm">' + (labels[x.type] || x.type) + '<div class="note">' + fmtDate(x.created_at) + '</div></span><span class="dots"></span><span class="pr' + (x.amount > 0 ? ' good' : '') + '">' + (x.amount > 0 ? '+' : '−') + naira(Math.abs(x.amount)) + '</span></div>').join('') : '<p>No activity yet. Share your link and earn when friends order.</p>') + '</div>');
 }
 
@@ -395,7 +424,7 @@ async function renderRefer() {
   const r = await db.rpc('my_referrals');
   const list = r.data || [];
   const earned = list.reduce((a, x) => a + x.earned, 0);
-  draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Your link</h2><div class="linkbox">' + esc(link) + '</div>' +
+  draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Your link</h2><div class="linkbox" style="margin-top:14px">' + esc(link) + '</div>' +
     '<div class="actions"><button class="btn pink" data-act="copy" data-link="' + esc(link) + '">Copy link</button><button class="btn outline" data-act="share" data-link="' + esc(link) + '">Share on WhatsApp</button></div>' +
     '<p class="note">Your code: <b>' + esc(code) + '</b>. You cannot refer yourself, and each phone number can only join once.</p></div>' +
     '<div class="card"><h2 class="ctitle">Your friends</h2><div class="stat"><div><b>' + list.length + '</b>joined</div><div><b>' + naira(earned) + '</b>earned</div></div>' +
@@ -422,7 +451,7 @@ function renderHow() {
     '<li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your weekly treat.</li>' +
     '<li>You cannot refer yourself.</li></ul></div>' +
     '<div class="card gold"><h2 class="ctitle">Is it safe?</h2><ul class="plain"><li>Payments go through a trusted payment partner. We never store your card details.</li><li>Your orders, credit and account changes are recorded, so any problem can be checked.</li></ul></div>' +
-    '<div class="card"><h2 class="ctitle">Need help?</h2><p>Call or message us on WhatsApp: <a href="https://wa.me/2348135385076" style="color:var(--pink);font-weight:700">08135385076</a>. We are in Ugbomro, Warri.</p><p><i>' + PHRASE + '.</i></p></div></div>');
+    '<div class="card"><h2 class="ctitle">Need help?</h2><p>Call or message us on WhatsApp: <a href="https://wa.me/2348135385076" style="font-weight:700">08135385076</a>. We are in Ugbomro, Warri.</p><p><i>' + PHRASE + '.</i></p></div></div>');
 }
 
 async function renderReviews() {
@@ -502,15 +531,15 @@ document.addEventListener('click', async (e) => {
 async function boot() {
   shell();
   const main = $('main');
-  if (!db) { main.innerHTML = '<div class="wrapx" style="padding:60px 18px">Could not start the connection. Please refresh the page.</div>'; return; }
-  main.innerHTML = '<div class="wrapx" style="padding:80px 18px;text-align:center">Loading Swieetz Foods...</div>';
+  if (!db) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">Could not start the connection. Please refresh the page.</div>'; return; }
+  main.innerHTML = '<div class="wrapx" style="padding:90px 20px;text-align:center">Loading Swieetz Foods...</div>';
   try { await refreshUser(); } catch (e) {}
   db.auth.onAuthStateChange(() => { setTimeout(async () => { try { await refreshUser(); } catch (e) {} if (items.length) rerender(); }, 0); });
   let res;
   try { res = await db.from('menu_items').select('*').eq('active', true).order('id'); }
-  catch (e) { main.innerHTML = '<div class="wrapx" style="padding:60px 18px">Could not load the menu: ' + esc(e.message) + '</div>'; return; }
-  if (res.error || !res.data) { main.innerHTML = '<div class="wrapx" style="padding:60px 18px">Could not load the menu: ' + esc(res.error ? res.error.message : 'no data came back') + '</div>'; return; }
-  if (!res.data.length) { main.innerHTML = '<div class="wrapx" style="padding:60px 18px">The menu is empty. Run the menu SQL in Supabase.</div>'; return; }
+  catch (e) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">Could not load the menu: ' + esc(e.message) + '</div>'; return; }
+  if (res.error || !res.data) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">Could not load the menu: ' + esc(res.error ? res.error.message : 'no data came back') + '</div>'; return; }
+  if (!res.data.length) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">The menu is empty. Run the menu SQL in Supabase.</div>'; return; }
   items = res.data;
   try { const zr = await db.from('delivery_zones').select('id, name, fee').order('fee').order('name'); zones = zr.data || []; } catch (e) {}
   sanitizeCart();
