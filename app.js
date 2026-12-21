@@ -4,7 +4,7 @@
 const SUPABASE_URL = 'https://azocqswacwvhwpayntka.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_KBo8Y8O25FQTdMcNxfCBoA_61_y0XT9';
 const WHATSAPP = '2348135385076';
-const SLUGS = { '': 'home', index: 'home', menu: 'menu', plan: 'plan', wallet: 'wallet', refer: 'refer', account: 'account', 'how-it-works': 'how', how: 'how', reviews: 'reviews', checkout: 'checkout' };
+const SLUGS = { '': 'home', index: 'home', menu: 'menu', plan: 'plan', wallet: 'wallet', refer: 'refer', account: 'account', 'how-it-works': 'how', how: 'how', reviews: 'reviews', checkout: 'checkout', item: 'item' };
 const SEG = location.pathname.split('/').pop().replace(/\.html$/, '').toLowerCase();
 const PAGE = SLUGS[SEG] || document.body.getAttribute('data-page') || 'home';
 const $ = (id) => document.getElementById(id);
@@ -17,37 +17,38 @@ const PACK = 300;
 const PLATE = { base: 1500, meats: 1000, fish: 2000, catfish: 3500, veg: 500, swallow: 300, beans: 600, egg: 400 };
 const MODES = { meats: ['Two meats', PLATE.meats], fish: ['Fried fish', PLATE.fish], catfish: ['Dried catfish', PLATE.catfish] };
 const SWS = ['2 Eba', '2 Akpu (Fufu)', '1 Eba + 1 Akpu'];
-const MEAT_CHOICES = ['Beef', 'Cow Leg'];
-const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000]];
-const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods' };
+const MEAT_CHOICES = ['Small Beef', 'Cow Leg'];
+const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000], [/^big beef$/i, 1200], [/^extra (eba|akpu)/i, 300]];
+const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods', item: 'Order · Swieetz Foods' };
 const NAV = [['home', 'index.html', 'Home', 'home'], ['menu', 'menu.html', 'Menu', 'menu'], ['plan', 'plan.html', 'Meal Plan', 'plan'], ['wallet', 'wallet.html', 'Wallet', 'wallet'], ['refer', 'refer.html', 'Refer', 'gift'], ['account', 'account.html', 'Account', 'user']];
-const GROUPS = ['Native', 'Continental', 'Snacks', 'Drinks'];
-const GICON = { Native: 'pot', Continental: 'plate', Snacks: 'wrap', Drinks: 'cup' };
-const GBLURB = { Native: 'Soup plates, Banga rice, Abacha and pepper soup', Continental: 'Grills, platters, rice and salads', Snacks: 'Shawarma, meat pie, parfaits and small chops', Drinks: 'Chilled drinks, yoghurt and tiger nut' };
+const GROUPS = ['Native', 'Continental', 'Snacks', 'Desserts', 'Drinks'];
+const GICON = { Native: 'pot', Continental: 'plate', Snacks: 'wrap', Desserts: 'cake', Drinks: 'cup' };
+const GBLURB = { Native: 'Soup plates, Banga rice, Abacha and pepper soup', Continental: 'Grills, platters, rice and salads', Snacks: 'Shawarma, meat pie and small chops', Desserts: 'Fruit parfaits in every size, and fruit salad', Drinks: 'Chilled drinks, yoghurt and tiger nut' };
 const SEC_ORDER = {
-  Native: ['Soups', 'Rice & Abacha', 'Pepper Soup', 'Plate Add-ons'],
+  Native: ['Soups', 'Rice & Abacha', 'Rice Add-ons', 'Pepper Soup', 'Plate Add-ons'],
   Continental: ['Big Grilled Meals', 'Grilled Extras', 'Platters', 'Chicken Salad', 'Rice & Pasta', 'Add-ons'],
-  Snacks: ['Shawarma', 'Small Chops', 'Pies & Fruit', 'Parfaits'],
+  Snacks: ['Shawarma', 'Small Chops', 'Pies'],
+  Desserts: ['Parfaits', 'Fruit Salad'],
   Drinks: ['Drinks']
 };
 const FALLBACK_ZONES = [['Ugbomro', 1200], ['Iteregbi', 1200], ['Okuokoko', 1500], ['UTI', 1500], ['Otokutu', 2000], ['DSc roundabout', 2000], ['PTI', 2000], ['Osubi', 2000], ['Alegbo', 2000]].map(([name, fee], n) => ({ id: 'f' + n, name, fee }));
-const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 7pm to 10pm.' };
+const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 7pm to 10pm.', 'Add-ons': 'Proteins, moimoi, eggs and beans to go with your meal.', 'Rice Add-ons': 'Add these to your Native rice.', 'Parfaits': 'Pick your size.' };
 const AVATARS = ['🍗', '🍲', '🍛', '🌶️', '🥤', '🍰', '🧁', '🍔'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const GOALS = { balanced: 'Balanced', loss: 'Weight loss', gain: 'Muscle gain' };
 const AK = 'Akpu (Fufu)';
 const PLANS = {
   balanced: {
-    L: [['Jollof Rice', 'Small Grilled Chicken'], ['Egusi Soup', 'Eba', 'Beef'], ['Native Rice', 'Beans'], ['Banga Rice', 'Moimoi'], ['Ogbono Soup', AK, 'Fish'], ['Spaghetti', 'Small Grilled Chicken'], ['Fried Rice', 'Medium Grilled Chicken Lap']],
-    D: [['Owho Soup', 'Eba', 'Beef'], ['Goat Meat Pepper Soup'], ['Jollof Rice', 'Moimoi'], ['Vegetable Soup', AK, 'Cow Leg'], ['Medium Chicken Salad', 'Meat Pie'], ['Fried Rice', 'Small Grilled Chicken'], ['Egusi Soup', 'Eba', 'Fish']]
+    L: [['Jollof Rice', 'Big Beef'], ['P|Egusi Soup|meats'], ['Native Rice', 'Beans', 'Fried Fish (Big)'], ['P|Banga Rice|meats', 'Moimoi'], ['P|Ogbono Soup|fish'], ['Spaghetti', 'Small Grilled Chicken'], ['Fried Rice', 'Medium Grilled Chicken Lap']],
+    D: [['P|Owho Soup|meats'], ['Goat Meat Pepper Soup'], ['Jollof Rice', 'Moimoi', 'Big Beef'], ['P|Vegetable Soup|meats'], ['Medium Chicken Salad', 'Meat Pie'], ['Fried Rice', 'Small Grilled Chicken'], ['P|Egusi Soup|fish']]
   },
   loss: {
-    L: [['Small Chicken Salad', 'Fruit Salad'], ['Vegetable Soup', AK, 'Fish'], ['Native Rice', 'Beans'], ['Small Grilled Chicken', 'Fruit Salad'], ['Banga Rice', 'Beans'], ['White Rice', 'Beans'], ['Medium Chicken Salad']],
-    D: [['Vegetable Soup', AK, 'Fish'], ['Goat Meat Pepper Soup'], ['Small Chicken Salad'], ['Small Grilled Chicken', 'Beans'], ['White Melon Soup', AK, 'Fish'], ['Medium Chicken Salad', 'Fruit Salad'], ['Small Grilled Chicken', 'Fruit Salad']]
+    L: [['Small Chicken Salad', 'Fruit Salad'], ['P|Vegetable Soup|fish'], ['Native Rice', 'Beans', 'Fried Fish (Big)'], ['Small Grilled Chicken', 'Fruit Salad'], ['P|Banga Rice|fish'], ['White Rice', 'Beans', 'Fried Fish'], ['Medium Chicken Salad']],
+    D: [['P|Vegetable Soup|fish'], ['Goat Meat Pepper Soup'], ['Small Chicken Salad'], ['Small Grilled Chicken', 'Beans'], ['P|White Melon Soup|fish'], ['Medium Chicken Salad', 'Fruit Salad'], ['Small Grilled Chicken', 'Fruit Salad']]
   },
   gain: {
-    L: [['Big Grilled Chicken Lap, Chips & Salad'], ['Egusi Soup', 'Eba', 'Cow Leg'], ['Jollof Rice', 'Medium Grilled Chicken Lap'], ['Ogbono Soup', AK, 'Fish', 'Beef'], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
-    D: [['Goat Meat Pepper Soup'], ['Egusi Soup', 'Eba', 'Fish', 'Cow Leg'], ['Big Grilled Chicken Lap, Chips & Salad'], ['Banga Soup', AK, 'Dried Catfish'], ['Large Gizzard Kebabs, Chips & Salad'], ['Owho Soup', 'Eba', 'Cow Leg', 'Beef'], ['Medium Grilled Turkey, Chips & Salad']]
+    L: [['Big Grilled Chicken Lap, Chips & Salad'], ['P|Egusi Soup|meats'], ['Jollof Rice', 'Medium Grilled Chicken Lap', 'Big Beef'], ['P|Ogbono Soup|catfish'], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
+    D: [['Goat Meat Pepper Soup'], ['P|Egusi Soup|catfish'], ['Big Grilled Chicken Lap, Chips & Salad'], ['P|Banga Soup|catfish'], ['Large Gizzard Kebabs, Chips & Salad'], ['P|Owho Soup|meats'], ['Medium Grilled Turkey, Chips & Salad']]
   }
 };
 const ICONS = {
@@ -63,7 +64,8 @@ const ICONS = {
   pot: '<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-3z"/><path d="M3 11h18M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',
   plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
   wrap: '<path d="M5 20l7-16 7 16z"/><path d="M8.500 13h7"/>',
-  cup: '<path d="M6 4h12l-1.500 16h-9z"/><path d="M6.500 9h11"/>'
+  cup: '<path d="M6 4h12l-1.500 16h-9z"/><path d="M6.500 9h11"/>',
+  cake: '<path d="M4 20h16v-6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3z"/><path d="M12 11V7M12 7c-1-1-1-2 0-3 1 1 1 2 0 3z"/>'
 };
 const ic = (n) => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
 const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2e1650"/><circle cx="24" cy="24" r="19.500" fill="none" stroke="#c9a24b" stroke-width="1.2"/><path d="M24 24m-8 0a8 8 0 1 1 8 8a4.500 4.500 0 1 1 4.500-4.500a2.500 2.500 0 1 1-2.500 2.500" fill="none" stroke="#f3e6c4" stroke-width="2.400" stroke-linecap="round"/></svg>';
@@ -92,6 +94,7 @@ let fulfil = ls.get('swz_ful', 'delivery');
 let goal = ls.get('swz_goal', 'balanced');
 let flash = '', planCache = [], auth = { mode: 'signup', msg: '', bad: false };
 let bld = null, sheet = '', homeReviews = [];
+let follow = { title: '', list: [] };
 const readHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return GROUPS.find((g) => g.toLowerCase() === h) || 'All'; };
 let menuFilter = readHash();
 const urlRef = (new URLSearchParams(location.search).get('ref') || '').trim();
@@ -102,6 +105,7 @@ const byId = (id) => items.find((i) => i.id == id);
 const byName = (n) => items.find((i) => i.name === n);
 const saveCart = () => ls.set('swz_cart', JSON.stringify(cart));
 const savePlates = () => ls.set('swz_plates', JSON.stringify(plates));
+if (ls.get('swz_ver', '') !== '3') { plates = []; cart = {}; ls.set('swz_ver', '3'); savePlates(); saveCart(); }
 const countIn = (s) => Object.entries(cart).filter(([id]) => byId(id) && byId(id).section === s).reduce((a, [, q]) => a + q, 0);
 const isOpen = (i, now) => now >= hhmm(i.available_from) && now < hhmm(i.available_to);
 const hasMain = () => plates.length > 0 || Object.keys(cart).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink' && !m.needs_soup; });
@@ -124,10 +128,13 @@ function sanitizeCart() {
 }
 function change(id, d) {
   flash = '';
-  cart[id] = (cart[id] || 0) + d;
+  const was = cart[id] || 0;
+  cart[id] = was + d;
   if (cart[id] <= 0) delete cart[id];
   enforce();
   saveCart();
+  const it = byId(id);
+  if (d > 0 && was === 0 && it && !it.addon && it.category !== 'drink' && it.grp !== 'Drinks' && ['menu', 'home', 'plan'].includes(PAGE)) { follow = { title: it.name, list: addonsFor(it) }; sheet = 'follow'; }
   rerender();
 }
 
@@ -136,18 +143,31 @@ function prepareItems() {
   const L = (s) => String(s || '').trim().toLowerCase();
   items.forEach((i) => {
     let g = GROUPS.find((x) => L(x) === L(i.grp)) || GROUPS.find((x) => SEC_ORDER[x].some((s) => L(s) === L(i.section)));
+    if (/shawarma|meat pie|hotdog/i.test(i.name)) g = 'Snacks';
+    if (/parfait|fruit salad/i.test(i.name)) g = 'Desserts';
     if (i.category === 'drink') g = 'Drinks';
-    if (/shawarma|parfait|fruit salad|meat pie|hotdog/i.test(i.name) && g !== 'Drinks') g = 'Snacks';
     i.grp = g || 'Native';
-    if (i.grp === 'Snacks' && !SEC_ORDER.Snacks.includes(i.section)) i.section = /shawarma/i.test(i.name) ? 'Shawarma' : /parfait/i.test(i.name) ? 'Parfaits' : 'Pies & Fruit';
+    if (i.grp === 'Snacks' && !SEC_ORDER.Snacks.includes(i.section)) i.section = /shawarma/i.test(i.name) ? 'Shawarma' : 'Pies';
+    if (i.grp === 'Desserts') i.section = /parfait/i.test(i.name) ? 'Parfaits' : 'Fruit Salad';
     FIX.forEach(([re, p]) => { if (re.test(i.name)) i.price = p; });
     if (i.grp === 'Native' && i.section === 'Soups') i.price = PLATE.base + PLATE.meats + (/vegetable/i.test(i.name) ? PLATE.veg : 0);
+    if (i.grp === 'Native' && i.section === 'Plate Add-ons') {
+      if (/^beef$/i.test(i.name)) { i.name = 'Small Beef'; i.price = 600; }
+      else if (/^fried fish$/i.test(i.name)) { i.name = 'Fried Fish (Big)'; i.price = 2000; }
+    }
+    if (i.grp === 'Continental' && i.section === 'Add-ons') i.addon = true;
+    if (i.grp === 'Native' && /banga rice/i.test(i.name)) i.available_to = '16:00:00';
   });
-  const add = (re, grp, o) => { if (!items.some((i) => i.grp === grp && re.test(i.name))) items.push(Object.assign({ id: 'v-' + o.name.toLowerCase().replace(/\W+/g, '-'), grp, category: grp === 'Drinks' ? 'drink' : 'food', description: '', available_from: '12:00:00', available_to: '22:00:00', active: true }, o)); };
+  const add = (re, grp, o) => { if (!items.some((i) => i.grp === grp && i.section === o.section && re.test(i.name))) items.push(Object.assign({ id: 'v-' + grp.toLowerCase() + '-' + o.name.toLowerCase().replace(/\W+/g, '-'), grp, category: grp === 'Drinks' ? 'drink' : 'food', description: '', available_from: '12:00:00', available_to: '22:00:00', active: true, addon: false, needs_soup: false }, o)); };
   add(/^beans$/i, 'Continental', { name: 'Beans', price: 600, section: 'Add-ons', addon: true, description: 'Per portion' });
   add(/moimoi/i, 'Continental', { name: 'Moimoi', price: 400, section: 'Add-ons', addon: true, description: 'Per piece' });
   add(/egg/i, 'Continental', { name: 'Boiled Egg', price: 400, section: 'Add-ons', addon: true });
   add(/fried fish/i, 'Continental', { name: 'Fried Fish', price: 2000, section: 'Add-ons', addon: true });
+  add(/big beef/i, 'Continental', { name: 'Big Beef', price: 1200, section: 'Add-ons', addon: true, description: 'Protein' });
+  add(/small beef/i, 'Native', { name: 'Small Beef', price: 600, section: 'Rice Add-ons', addon: true });
+  add(/fried fish/i, 'Native', { name: 'Fried Fish (Big)', price: 2000, section: 'Rice Add-ons', addon: true });
+  add(/^beans$/i, 'Native', { name: 'Beans', price: 600, section: 'Rice Add-ons', addon: true, description: 'Per portion' });
+  add(/egg/i, 'Native', { name: 'Egg', price: 400, section: 'Rice Add-ons', addon: true });
   add(/water/i, 'Drinks', { name: 'Bottle Water', price: 500, section: 'Drinks' });
 }
 
@@ -239,9 +259,12 @@ function renderSheet() {
   document.body.style.overflow = sheet ? 'hidden' : '';
   if (!sheet) { el.innerHTML = ''; return; }
   let h = '<div class="shbk" data-b="close"></div><div class="sh2">';
-  if (sheet === 'drinks') {
-    const dr = items.filter((i) => i.grp === 'Drinks' && isOpen(i, nowLagos())).slice(0, 6);
-    h += '<h3>Added. Want a cold drink with that?</h3><p class="note">Tap + to add a chilled drink to your order.</p>' + dr.map((i) => '<div class="xrow"><span>' + esc(i.name) + ' <small>' + naira(i.price) + '</small></span><div class="qty">' + qtyControls(i, cart[i.id] || 0, '') + '</div></div>').join('') + '<div class="actions"><a class="btn gold" href="checkout.html">Go to checkout</a><button class="btn outline" data-b="close">Keep browsing</button></div>';
+  if (sheet === 'follow') {
+    const dr = allDrinks().filter((i) => isOpen(i, nowLagos()));
+    h += '<h3>Added: ' + esc(follow.title) + '</h3><p class="note">Complete your meal with these.</p>' +
+      (follow.list.length ? '<h4>Add-ons</h4>' + follow.list.map(arow).join('') : '') +
+      (dr.length ? '<h4>Add a drink</h4>' + dr.map(arow).join('') : '') +
+      '<div class="sbar"><div><b>' + naira(cartTotal()) + '</b><div class="note">so far</div></div><a class="btn gold" href="checkout.html">Checkout</a></div><div class="actions"><button class="btn outline" data-b="close">Keep browsing</button></div>';
   } else if (bld) {
     const b = bld, soup = b.kind === 'soup';
     h += '<h3>' + esc(b.name) + ' plate</h3><p class="note">' + (soup ? 'Includes two meats and two swallows.' : 'Includes rice (one portion) and two meats.') + '</p><h4>1. Choose your protein</h4><div class="goals">' +
@@ -265,11 +288,41 @@ document.addEventListener('click', (e) => {
   else if (a === 'meat') { const n = g('data-n'), k = bld.meats.indexOf(n); if (k >= 0) bld.meats.splice(k, 1); else if (bld.meats.length < 2) bld.meats.push(n); }
   else if (a === 'sw') bld.sw = +g('data-i');
   else if (a === 'xq') { const x = g('data-x'), d = +g('data-d'); if (x.indexOf('p:') === 0) { const n = x.slice(2), q = Math.max(0, (bld.ex.prot[n] || 0) + d); if (q) bld.ex.prot[n] = q; else delete bld.ex.prot[n]; } else bld.ex[x] = Math.max(0, bld.ex[x] + d); }
-  else if (a === 'add') { if (!canAdd()) return; plates.push(Object.assign({}, bld, { qty: 1, meats: bld.meats.slice(), ex: JSON.parse(JSON.stringify(bld.ex)) })); savePlates(); bld = null; sheet = 'drinks'; updateHeader(); }
+  else if (a === 'add') { if (!canAdd()) return; plates.push(Object.assign({}, bld, { qty: 1, meats: bld.meats.slice(), ex: JSON.parse(JSON.stringify(bld.ex)) })); savePlates(); follow = { title: bld.name + ' plate', list: [] }; bld = null; sheet = 'follow'; updateHeader(); }
   else if (a === 'pq') { const k = +g('data-i'); plates[k].qty += +g('data-d'); if (plates[k].qty <= 0) plates.splice(k, 1); savePlates(); rerender(); return; }
   renderSheet();
   updateHeader();
 });
+
+/* ---------- add-ons and the item page ---------- */
+const allDrinks = () => items.filter((i) => i.grp === 'Drinks');
+function arow(i) {
+  const open = isOpen(i, nowLagos()), blocked = (i.addon && !hasMain()) || (i.needs_soup && countIn('Soups') === 0);
+  return '<div class="xrow' + (cart[i.id] ? ' on' : '') + '"><span>' + esc(i.name) + ' <small>' + naira(i.price) + (i.description && i.addon ? ' · ' + esc(i.description) : '') + '</small></span><div class="qty">' + qtyControls(i, cart[i.id] || 0, !open || blocked ? ' disabled' : '') + '</div></div>';
+}
+function addonsFor(i) {
+  if (i.addon || i.grp === 'Drinks' || i.category === 'drink') return [];
+  if (i.grp === 'Continental') return items.filter((x) => x.grp === 'Continental' && x.section === 'Add-ons');
+  if (i.grp === 'Native' && i.section === 'Rice & Abacha' && !/abacha|banga rice/i.test(i.name)) return items.filter((x) => x.grp === 'Native' && x.section === 'Rice Add-ons');
+  return [];
+}
+function renderItem() {
+  const i = byId(new URLSearchParams(location.search).get('id'));
+  if (!i) { $('main').innerHTML = pagehead('Order', 'Item not found', '') + inner('<div class="card empty"><p>We could not find that item.</p><a class="btn pink" href="menu.html#all">Back to the menu</a></div>'); return; }
+  const now = nowLagos(), open = isOpen(i, now);
+  const soup = i.grp === 'Native' && i.section === 'Soups', isPlate = soup || (i.grp === 'Native' && /banga rice/i.test(i.name));
+  document.title = i.name + ' · Swieetz Foods';
+  const ctl = isPlate ? '<button class="btn pink" data-b="open" data-k="' + (soup ? 'soup' : 'banga') + '" data-n="' + esc(i.name) + '"' + (open ? '' : ' disabled') + '>Build your plate</button>' : '<div class="qty" style="margin:0">' + qtyControls(i, cart[i.id] || 0, open ? '' : ' disabled') + '</div>';
+  const list = addonsFor(i), dr = allDrinks().filter((d) => isOpen(d, now));
+  $('main').innerHTML = pagehead(i.grp, esc(i.name), i.description ? esc(i.description) : '') + inner(
+    '<div class="card gold">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="">' : '') +
+    '<div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
+    (isPlate ? '<p class="hint">Includes two meats' + (soup ? ' and two swallows' : ' with your rice') + '. You choose your options next.</p>' : '') +
+    '<div class="sub">' + (open ? '<span class="avail ok">Available now</span>' : '<span class="avail">Available from ' + fmt12(i.available_from) + ' to ' + fmt12(i.available_to) + '</span>') + ctl + '</div></div>' +
+    (list.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add-ons for this meal</h2>' + (hasMain() ? '' : '<p class="hint">Add your meal first, then pick add-ons.</p>') + list.map(arow).join('') + '</div>' : '') +
+    (dr.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add a drink</h2>' + dr.map(arow).join('') + '</div>' : '') +
+    '<div class="actions"><a class="btn gold" href="checkout.html">Go to checkout</a><a class="btn outline" href="menu.html#all">Back to the menu</a></div>');
+}
 
 /* ---------- home ---------- */
 const reviewsHtml = () => !homeReviews.length ? '' :
@@ -281,7 +334,7 @@ function renderHome() {
   const open = isShopOpen();
   const now = nowLagos();
   const preview = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', 'Big Grilled Chicken Lap, Chips & Salad', '250ml Exotic Parfait'].map(byName).filter(Boolean);
-  const favs = ['Jollof Rice', 'Chicken Shawarma', '250ml Exotic Parfait', 'Medium Chicken Salad'].map(byName).filter(Boolean);
+  const favs = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', '250ml Exotic Parfait'].map(byName).filter(Boolean);
   $('main').innerHTML =
     '<section class="hero"><div class="wrapx herogrid"><div>' +
     '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · opens 12 noon') + '</span>' +
@@ -292,7 +345,7 @@ function renderHome() {
     (weather ? '<p class="wline">' + weatherText() + '</p>' : '') +
     '<ul class="facts"><li>' + ic('clock') + '12 noon to 10pm</li><li>' + ic('pin') + 'Delivery from ₦1,200</li><li>' + ic('bag') + 'Pickup available</li></ul></div>' +
     '<div><div class="mcard"><p class="mtag">Fresh from our kitchen</p><h2>Today at Swieetz</h2>' +
-    preview.map((i) => '<div class="mrow"><span>' + esc(i.name) + '</span><i></i><b>' + naira(i.price) + '</b></div>').join('') +
+    preview.map((i) => '<a class="mrow" href="item.html?id=' + i.id + '"><span>' + esc(i.name) + '</span><i></i><b>' + naira(i.price) + '</b></a>').join('') +
     '<a class="mlink" href="menu.html#all">View the full menu →</a></div></div></div></section>' +
 
     '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">The menu</p><h2>Everything we serve, beautifully organised</h2><p>Four sections, one clear menu. Tap a section to jump straight in.</p></div>' +
@@ -305,9 +358,9 @@ function renderHome() {
 
     (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
-        const o = isOpen(i, now), blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
-        return '<div class="pick">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '') + '<div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
-          '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart[i.id] || 0, !o || blocked ? ' disabled' : '') + '</div></div></div>';
+        const o = isOpen(i, now);
+        return '<a class="pick" href="item.html?id=' + i.id + '" style="text-decoration:none;color:inherit">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '') + '<div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
+          '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><span class="btn outline sm">Order</span></div></a>';
       }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' : '') +
 
     reviewsHtml() + '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
@@ -319,7 +372,12 @@ function renderHome() {
 }
 
 /* ---------- menu ---------- */
-const lrow = (i, btn) => '<div class="item"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' + (i.description ? '<div class="desc">' + esc(i.description) + '</div>' : '') + (btn ? '<div class="sub"><div class="qty">' + btn + '</div></div>' : '') + '</div>';
+const lrow = (i, btn) => {
+  const now = nowLagos(), open = isOpen(i, now);
+  return '<div class="item' + (open ? '' : ' off') + '"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' + (i.description ? '<div class="desc">' + esc(i.description) + '</div>' : '') +
+    (btn || !open ? '<div class="sub">' + (open ? '' : '<span class="avail">' + (now < hhmm(i.available_from) ? 'Available from ' : 'Back tomorrow at ') + fmt12(i.available_from) + '</span>') + (btn ? '<div class="qty">' + btn.replace('{{D}}', open ? '' : ' disabled') + '</div>' : '') + '</div>' : '') + '</div>';
+};
+const buildBtn = (k, n) => '<button class="add" data-b="open" data-k="' + k + '" data-n="' + esc(n) + '"{{D}}>Build plate</button>';
 function groupHtml(g) {
   const secs = new Map();
   items.filter((i) => i.grp === g).forEach((i) => { const s = i.section || 'Other'; if (!secs.has(s)) secs.set(s, []); secs.get(s).push(i); });
@@ -327,15 +385,15 @@ function groupHtml(g) {
   const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   let h = '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
   if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup, two meats and two swallows (Eba or Akpu). Vegetable soup is ' + naira(PLATE.base + PLATE.meats + PLATE.veg) + '. Tap Build plate to choose yours.</p>' +
-    (secs.get('Soups') || []).map((x) => lrow(x, '<button class="add" data-b="open" data-k="soup" data-n="' + esc(x.name) + '">Build plate</button>')).join('') + '</div>';
+    (secs.get('Soups') || []).map((x) => lrow(x, buildBtn('soup', x.name))).join('') + '</div>';
   keys.forEach((k) => {
     if (g === 'Native' && k === 'Soups') return;
-    if (g === 'Native' && k === 'Plate Add-ons') { h += '<div class="card"><h3 class="ctitle">Plate add-ons</h3><p class="hint">Add these when you build a soup or Banga rice plate.</p>' + secs.get(k).map((x) => lrow(x, '')).join('') + '</div>'; return; }
-    let rows = secs.get(k), extra = '';
+    let rows = secs.get(k).slice(), extra = '';
+    if (g === 'Desserts' && k === 'Parfaits') rows.sort((a, b) => a.price - b.price);
+    if (g === 'Native' && k === 'Plate Add-ons') { h += '<div class="card"><h3 class="ctitle">Plate add-ons</h3><p class="hint">Add these when you build a soup or Banga rice plate.</p>' + rows.map((x) => lrow(x, '')).join('') + '</div>'; return; }
     const bg = g === 'Native' && k === 'Rice & Abacha' ? rows.find((i) => /banga rice/i.test(i.name)) : null;
-    if (bg) { rows = rows.filter((i) => i !== bg); extra = lrow(bg, '<button class="add" data-b="open" data-k="banga" data-n="' + esc(bg.name) + '">Build plate</button>'); }
-    const hint = g === 'Continental' && k === 'Add-ons' ? 'Beans ' + naira(PLATE.beans) + ' per portion · Moimoi ₦400 each · Egg ' + naira(PLATE.egg) + ' · Fried fish ₦2,000' : HINTS[k];
-    h += '<div class="card' + (g === 'Drinks' || g === 'Snacks' ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + extra + rows.map(itemRow).join('') + '</div>';
+    if (bg) { rows = rows.filter((i) => i !== bg); extra = lrow(bg, buildBtn('banga', bg.name)); }
+    h += '<div class="card' + (['Drinks', 'Snacks', 'Desserts'].includes(g) ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (HINTS[k] ? '<p class="hint">' + HINTS[k] + '</p>' : '') + extra + rows.map(itemRow).join('') + '</div>';
   });
   return h + '</div></section>';
 }
@@ -398,23 +456,31 @@ function renderCheckout() {
 }
 
 /* ---------- meal planner ---------- */
-function resolve(names) {
-  if (names.some((n) => !byName(n))) return [];
-  const list = names.map(byName);
+function platePart(tok, strict) {
+  const [, nm, mode] = tok.split('|');
+  const it = byName(nm);
+  if (!it || (strict && !isOpen(it, nowLagos()))) return null;
+  const p = { plate: true, kind: /banga rice/i.test(nm) ? 'banga' : 'soup', name: nm, mode, meats: mode === 'meats' ? MEAT_CHOICES.slice() : [], sw: 0, ex: { sw: 0, beans: 0, egg: 0, prot: {} }, qty: 1, _it: it };
+  p.price = platePrice(p);
+  return p;
+}
+function resolve(names, strict) {
+  const list = names.map((n) => n.indexOf('P|') === 0 ? platePart(n, strict) : byName(n));
+  if (list.some((x) => !x)) return [];
   const drink = weather && weather.mode === 'hot' ? byName('Tiger Nut Drink (Small)') : null;
   return drink ? list.concat(drink) : list;
 }
-function pickCombo(list, d) {
-  for (let k = 0; k < list.length; k++) { const r = resolve(list[(d + k) % list.length]); if (r.length) return r; }
+function pickCombo(list, d, strict) {
+  for (let k = 0; k < list.length; k++) { const r = resolve(list[(d + k) % list.length], strict); if (r.length) return r; }
   return [];
 }
-const comboPacks = (r) => r.filter(needsPack).length;
+const comboPacks = (r) => r.filter((x) => x.plate || needsPack(x)).length;
 const comboSum = (r) => r.reduce((a, i) => a + i.price, 0) + comboPacks(r) * PACK;
 function planRow(title, r) {
   if (!r.length) return '<div class="tx"><b>' + title + '</b><div class="note">Coming soon</div></div>';
   planCache.push(r);
   return '<div class="tx"><div class="line"><span class="nm">' + title + '</span><span class="dots"></span><span class="pr">' + naira(comboSum(r)) + '</span></div>' +
-    '<div class="desc">' + esc(r.map((i) => i.name).join(' + ')) + (comboPacks(r) ? ' · includes takeaway pack' : '') + '</div>' +
+    '<div class="desc">' + esc(r.map((i) => i.plate ? i.name + ' plate (' + (i.mode === 'meats' ? 'two meats' : MODES[i.mode][0]) + (i.kind === 'soup' ? ', two swallows' : '') + ')' : i.name).join(' + ')) + (comboPacks(r) ? ' · includes takeaway pack' : '') + '</div>' +
     '<div class="sub"><div class="qty"><button class="add" data-pc="' + (planCache.length - 1) + '">Add to cart</button></div></div></div>';
 }
 function renderPlan() {
@@ -425,11 +491,11 @@ function renderPlan() {
   const tips = [];
   const goat = byName('Goat Meat Pepper Soup'), banga = byName('Banga Rice');
   if (goat) tips.push(isOpen(goat, now) ? 'Goat meat pepper soup is available now, until 10pm.' : 'Goat meat pepper soup is served from 7pm to 10pm.');
-  if (banga && isOpen(banga, now)) tips.push('Banga rice is available until 5pm.');
+  if (banga && isOpen(banga, now)) tips.push('Banga rice is available until 4pm.');
   if (weather && weather.mode === 'cold') tips.push('It is cool in Warri today. A hot soup with swallow is a good choice.');
   if (weather && weather.mode === 'hot') tips.push('It is hot in Warri today. Add a chilled drink to your meal.');
   if (!isShopOpen()) tips.push('We are closed right now. We take orders from 12 noon to 10pm.');
-  const sug = pickCombo(PLANS[goal][slot], today);
+  const sug = pickCombo(PLANS[goal][slot], today, true);
   let html = (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') +
     '<div class="goals">' + Object.keys(GOALS).map((k) => '<button class="fchip' + (k === goal ? ' on' : '') + '" data-goal="' + k + '">' + GOALS[k] + '</button>').join('') + '</div>' +
     '<div class="card gold"><h2 class="ctitle">Right now</h2>' +
@@ -443,8 +509,11 @@ function renderPlan() {
 function addMany(list) {
   const now = nowLagos();
   let added = 0;
-  list.forEach((i) => { if (isOpen(i, now)) { cart[i.id] = (cart[i.id] || 0) + 1; added++; } });
-  enforce(); saveCart();
+  list.forEach((i) => {
+    if (i.plate) { if (isOpen(i._it, now)) { const p = JSON.parse(JSON.stringify(i)); delete p._it; delete p.price; plates.push(p); added++; } }
+    else if (isOpen(i, now)) { cart[i.id] = (cart[i.id] || 0) + 1; added++; }
+  });
+  savePlates(); enforce(); saveCart();
   if (added) { location.href = 'checkout.html'; return; }
   flash = 'Nothing could be added. Those items are not available at this time.';
   rerender();
@@ -594,7 +663,7 @@ async function renderReviews() {
 }
 
 /* ---------- render, events, boot ---------- */
-const RENDER = { home: renderHome, menu: renderMenu, plan: renderPlan, wallet: renderWallet, refer: renderRefer, account: renderAccount, how: renderHow, reviews: renderReviews, checkout: renderCheckout };
+const RENDER = { home: renderHome, menu: renderMenu, plan: renderPlan, wallet: renderWallet, refer: renderRefer, account: renderAccount, how: renderHow, reviews: renderReviews, checkout: renderCheckout, item: renderItem };
 function rerender() {
   const y = window.scrollY;
   RENDER[PAGE]();
