@@ -209,4 +209,24 @@ input:focus,select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 
 .plain{margin:10px 0 4px;padding-left:22px}
 .plain li{margin:9px 0}
 .empty{text-align:center;padding:42px 22px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.tile,.add,.cartpill{transition:none}}
+
+/* soup plates and the plate builder */
+.plates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.plate{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--plum);background:var(--paper);color:var(--plum);border-radius:14px;padding:12px 14px;font:600 15px 'Manrope',sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.plate small{color:var(--goldt);font-weight:700;font-size:13.5px}
+.plate:hover{background:var(--plum);color:var(--cream)}
+.plate:hover small{color:var(--gsoft)}
+.plate.wide{grid-column:1/-1;margin:12px 0 4px;width:100%}
+.shbk{position:fixed;inset:0;background:rgba(29,15,43,.55);z-index:80}
+.sh2{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--cream);border-radius:22px 22px 0 0;padding:22px 20px 0;z-index:81;max-width:620px;margin:0 auto;box-shadow:0 -14px 40px rgba(29,15,43,.3)}
+.sh2 h3{font-size:28px}
+.sh2 h4{font:700 14px 'Manrope',sans-serif;margin:18px 0 8px;color:var(--plum)}
+.sh2 .goals{margin-bottom:6px}
+.xrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin:6px 0;background:var(--paper)}
+.xrow.on{border-color:var(--rose);background:#fbe6ee}
+.xrow small{color:var(--mut);font-weight:600}
+.sbar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--cream);border-top:1px solid var(--line);margin:16px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.sbar b{font:700 24px 'Playfair Display',Georgia,serif;color:var(--plum)}
+@media(max-width:380px){.plates{grid-template-columns:1fr}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.tile,.add,.cartpill,.plate{transition:none}}
