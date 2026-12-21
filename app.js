@@ -3,6 +3,7 @@
 
 const SUPABASE_URL = 'https://azocqswacwvhwpayntka.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_KBo8Y8O25FQTdMcNxfCBoA_61_y0XT9';
+const WHATSAPP = '2348135385076';
 const PAGE = document.body.getAttribute('data-page') || 'home';
 const $ = (id) => document.getElementById(id);
 
@@ -10,38 +11,40 @@ let db = null;
 try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { db = null; }
 
 const PHRASE = 'It’s more than just food, it’s a Swieetz experience';
-const PACK = 300; // takeaway pack per plate of food (not snacks or drinks)
+const PACK = 300;
+const PLATE = { base: 1500, meats: 1000, fish: 2000, catfish: 3500, veg: 500, swallow: 300, beans: 600, egg: 400 };
+const MODES = { meats: ['Two meats', PLATE.meats], fish: ['Fried fish', PLATE.fish], catfish: ['Dried catfish', PLATE.catfish] };
+const SWS = ['2 Eba', '2 Akpu (Fufu)', '1 Eba + 1 Akpu'];
+const MEAT_CHOICES = ['Beef', 'Cow Leg'];
+const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000]];
 const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods' };
 const NAV = [['home', 'index.html', 'Home', 'home'], ['menu', 'menu.html', 'Menu', 'menu'], ['plan', 'plan.html', 'Meal Plan', 'plan'], ['wallet', 'wallet.html', 'Wallet', 'wallet'], ['refer', 'refer.html', 'Refer', 'gift'], ['account', 'account.html', 'Account', 'user']];
 const GROUPS = ['Native', 'Continental', 'Snacks', 'Drinks'];
 const GICON = { Native: 'pot', Continental: 'plate', Snacks: 'wrap', Drinks: 'cup' };
 const GBLURB = { Native: 'Soup plates, Banga rice, Abacha and pepper soup', Continental: 'Grills, platters, rice and salads', Snacks: 'Shawarma, meat pie, parfaits and small chops', Drinks: 'Chilled drinks, yoghurt and tiger nut' };
 const SEC_ORDER = {
-  Native: ['Rice & Abacha', 'Pepper Soup'],
+  Native: ['Soups', 'Rice & Abacha', 'Pepper Soup', 'Plate Add-ons'],
   Continental: ['Big Grilled Meals', 'Grilled Extras', 'Platters', 'Chicken Salad', 'Rice & Pasta', 'Add-ons'],
   Snacks: ['Shawarma', 'Small Chops', 'Pies & Fruit', 'Parfaits'],
   Drinks: ['Drinks']
 };
-const HINTS = { 'Swallow': 'Pick one swallow for each soup.', 'Proteins': 'Add to your soup.', 'Add-ons': 'Add to a meal.' };
+const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 7pm to 10pm.' };
 const AVATARS = ['🍗', '🍲', '🍛', '🌶️', '🥤', '🍰', '🧁', '🍔'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const GOALS = { balanced: 'Balanced', loss: 'Weight loss', gain: 'Muscle gain' };
-const MEATS = 1000; // the two meats inside a plate (plate price = hidden base + meats)
-const CATFISH_PLATE = 3500; // dried catfish replacing the two meats (a soup plate then costs 5,000)
-const SWALLOWS = ['Eba', 'Akpu (Fufu)'];
-const P = (name, protein) => ({ plate: name, protein: protein || 'meats', sw: ['Eba', 'Akpu (Fufu)'] });
+const AK = 'Akpu (Fufu)';
 const PLANS = {
   balanced: {
-    L: [['Jollof Rice', 'Small Grilled Chicken'], [P('Egusi Soup')], ['Native Rice', 'Beans'], [P('Banga Rice')], [P('Ogbono Soup', 'fish')], ['Spaghetti', 'Small Grilled Chicken'], ['Fried Rice', 'Medium Grilled Chicken Lap']],
-    D: [[P('Owho Soup')], ['Goat Meat Pepper Soup'], ['Jollof Rice', 'Moimoi'], [P('Vegetable Soup')], ['Medium Chicken Salad', 'Meat Pie'], ['Fried Rice', 'Small Grilled Chicken'], [P('Egusi Soup', 'fish')]]
+    L: [['Jollof Rice', 'Small Grilled Chicken'], ['Egusi Soup', 'Eba', 'Beef'], ['Native Rice', 'Beans'], ['Banga Rice', 'Moimoi'], ['Ogbono Soup', AK, 'Fish'], ['Spaghetti', 'Small Grilled Chicken'], ['Fried Rice', 'Medium Grilled Chicken Lap']],
+    D: [['Owho Soup', 'Eba', 'Beef'], ['Goat Meat Pepper Soup'], ['Jollof Rice', 'Moimoi'], ['Vegetable Soup', AK, 'Cow Leg'], ['Medium Chicken Salad', 'Meat Pie'], ['Fried Rice', 'Small Grilled Chicken'], ['Egusi Soup', 'Eba', 'Fish']]
   },
   loss: {
-    L: [['Small Chicken Salad', 'Fruit Salad'], [P('Vegetable Soup', 'fish')], ['Native Rice', 'Beans'], ['Small Grilled Chicken', 'Fruit Salad'], [P('Banga Rice', 'fish')], ['White Rice', 'Beans'], ['Medium Chicken Salad']],
-    D: [[P('Vegetable Soup', 'fish')], ['Goat Meat Pepper Soup'], ['Small Chicken Salad'], ['Small Grilled Chicken', 'Beans'], [P('White Melon Soup', 'fish')], ['Medium Chicken Salad', 'Fruit Salad'], ['Small Grilled Chicken', 'Fruit Salad']]
+    L: [['Small Chicken Salad', 'Fruit Salad'], ['Vegetable Soup', AK, 'Fish'], ['Native Rice', 'Beans'], ['Small Grilled Chicken', 'Fruit Salad'], ['Banga Rice', 'Beans'], ['White Rice', 'Beans'], ['Medium Chicken Salad']],
+    D: [['Vegetable Soup', AK, 'Fish'], ['Goat Meat Pepper Soup'], ['Small Chicken Salad'], ['Small Grilled Chicken', 'Beans'], ['White Melon Soup', AK, 'Fish'], ['Medium Chicken Salad', 'Fruit Salad'], ['Small Grilled Chicken', 'Fruit Salad']]
   },
   gain: {
-    L: [['Big Grilled Chicken Lap, Chips & Salad'], [P('Egusi Soup', 'catfish')], ['Jollof Rice', 'Medium Grilled Chicken Lap'], [P('Ogbono Soup', 'fish')], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
-    D: [['Goat Meat Pepper Soup'], [P('Egusi Soup', 'catfish')], ['Big Grilled Chicken Lap, Chips & Salad'], [P('Banga Soup', 'catfish')], ['Large Gizzard Kebabs, Chips & Salad'], [P('Owho Soup', 'fish')], ['Medium Grilled Turkey, Chips & Salad']]
+    L: [['Big Grilled Chicken Lap, Chips & Salad'], ['Egusi Soup', 'Eba', 'Cow Leg'], ['Jollof Rice', 'Medium Grilled Chicken Lap'], ['Ogbono Soup', AK, 'Fish', 'Beef'], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
+    D: [['Goat Meat Pepper Soup'], ['Egusi Soup', 'Eba', 'Fish', 'Cow Leg'], ['Big Grilled Chicken Lap, Chips & Salad'], ['Banga Soup', AK, 'Dried Catfish'], ['Large Gizzard Kebabs, Chips & Salad'], ['Owho Soup', 'Eba', 'Cow Leg', 'Beef'], ['Medium Grilled Turkey, Chips & Salad']]
   }
 };
 const ICONS = {
@@ -77,76 +80,72 @@ const ls = {
 
 /* ---------- state ---------- */
 let items = [], zones = [], weather = null, user = null, profile = null;
-let cart = { items: {}, plates: [] };
-try { const c = JSON.parse(ls.get('swz_cart2', 'null')); if (c && c.items && Array.isArray(c.plates)) cart = c; } catch (e) { cart = { items: {}, plates: [] }; }
+let cart = {};
+try { cart = JSON.parse(ls.get('swz_cart', '{}')) || {}; } catch (e) { cart = {}; }
+let plates = [];
+try { plates = JSON.parse(ls.get('swz_plates', '[]')) || []; } catch (e) { plates = []; }
 let zoneId = ls.get('swz_zone', '') || null;
 let fulfil = ls.get('swz_ful', 'delivery');
 let goal = ls.get('swz_goal', 'balanced');
-let menuFilter = 'All';
-let flash = '', planCache = [], builder = null, auth = { step: 1, phone: '', msg: '', bad: false };
-const hashGroup = GROUPS.find((g) => g.toLowerCase() === (location.hash || '').slice(1).toLowerCase());
-if (hashGroup) menuFilter = hashGroup;
-const refParam = (new URLSearchParams(location.search).get('ref') || '').trim();
+let flash = '', planCache = [], auth = { mode: 'signup', msg: '', bad: false };
+let bld = null, sheet = '';
+const readHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return GROUPS.find((g) => g.toLowerCase() === h) || 'All'; };
+let menuFilter = readHash();
+const urlRef = (new URLSearchParams(location.search).get('ref') || '').trim();
+if (urlRef) ls.set('swz_ref', urlRef);
+const refParam = urlRef || ls.get('swz_ref', '');
 
 const byId = (id) => items.find((i) => i.id == id);
-const byName = (n) => items.find((i) => i.name === n && !i.plate_for);
-const plateOpt = (n, pf) => items.find((i) => i.name === n && i.plate_for === pf);
-const saveCart = () => ls.set('swz_cart2', JSON.stringify(cart));
+const byName = (n) => items.find((i) => i.name === n);
+const saveCart = () => ls.set('swz_cart', JSON.stringify(cart));
+const savePlates = () => ls.set('swz_plates', JSON.stringify(plates));
+const countIn = (s) => Object.entries(cart).filter(([id]) => byId(id) && byId(id).section === s).reduce((a, [, q]) => a + q, 0);
 const isOpen = (i, now) => now >= hhmm(i.available_from) && now < hhmm(i.available_to);
-const hasMain = () => cart.plates.length > 0 || Object.keys(cart.items).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink'; });
-// One takeaway pack per plate of Native or Continental food. Add-ons, snacks and drinks do not need one.
-const needsPack = (i) => (i.grp === 'Native' || i.grp === 'Continental') && !i.addon && !i.plate_for && !i.kind;
-
-// A plate = hidden base + protein (two meats, fried fish or dried catfish) + add-ons.
-const friedFishPrice = () => { const f = plateOpt('Fried Fish', 'soup'); return f ? f.price : 2000; };
-function plateUnit(sp) {
-  const it = byId(sp.itemId);
-  if (!it) return 0;
-  const base = it.price - MEATS;
-  const pp = sp.protein === 'fish' ? friedFishPrice() : sp.protein === 'catfish' ? CATFISH_PLATE : MEATS;
-  const ex = Object.entries(sp.extras || {}).reduce((a, [id, q]) => a + (byId(id) ? byId(id).price * q : 0), 0);
-  return base + pp + ex;
-}
-const plateTitle = (sp) => { const it = byId(sp.itemId); return it ? it.name + ' plate' : 'Plate'; };
-function plateDetail(sp) {
-  const it = byId(sp.itemId);
-  const parts = [sp.protein === 'fish' ? 'Fried fish' : sp.protein === 'catfish' ? 'Dried catfish' : 'Two meats'];
-  if (it && it.kind === 'soup') parts.push(sp.sw.join(' + '));
-  Object.entries(sp.extras || {}).forEach(([id, q]) => { if (byId(id)) parts.push('+ ' + byId(id).name + (q > 1 ? ' ×' + q : '')); });
-  return parts.join(' · ');
-}
-const itemQty = () => Object.values(cart.items).reduce((a, q) => a + q, 0);
-const plateQty = () => cart.plates.reduce((a, p) => a + p.qty, 0);
-const cartLines = () => itemQty() + plateQty();
-const packCount = () => Object.entries(cart.items).reduce((a, [id, q]) => a + (byId(id) && needsPack(byId(id)) ? q : 0), 0) + plateQty();
-const foodTotal = () => Object.entries(cart.items).reduce((a, [id, q]) => a + (byId(id) ? byId(id).price * q : 0), 0) + cart.plates.reduce((a, p) => a + plateUnit(p) * p.qty, 0);
+const hasMain = () => plates.length > 0 || Object.keys(cart).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink' && !m.needs_soup; });
+const needsPack = (i) => (i.grp === 'Native' || i.grp === 'Continental') && !i.addon && !i.needs_soup;
+const packCount = () => plates.reduce((a, p) => a + p.qty, 0) + Object.entries(cart).reduce((a, [id, q]) => a + (byId(id) && needsPack(byId(id)) ? q : 0), 0);
+const foodTotal = () => plates.reduce((a, p) => a + plateUnit(p) * p.qty, 0) + Object.entries(cart).reduce((a, [id, q]) => a + (byId(id) ? byId(id).price * q : 0), 0);
+const cartLines = () => plates.reduce((a, p) => a + p.qty, 0) + Object.values(cart).reduce((a, q) => a + q, 0);
 const cartTotal = () => foodTotal() + packCount() * PACK;
 
 function enforce() {
-  if (!hasMain()) Object.keys(cart.items).forEach((k) => { if (byId(k) && byId(k).addon) delete cart.items[k]; });
+  if (countIn('Soups') === 0) Object.keys(cart).forEach((k) => { if (byId(k) && byId(k).needs_soup) delete cart[k]; });
+  if (!hasMain()) Object.keys(cart).forEach((k) => { if (byId(k) && byId(k).addon) delete cart[k]; });
 }
 function sanitizeCart() {
-  Object.keys(cart.items).forEach((id) => { if (!byId(id)) delete cart.items[id]; });
-  cart.plates = cart.plates.filter((p) => byId(p.itemId));
+  Object.keys(cart).forEach((id) => { if (!byId(id)) delete cart[id]; });
+  plates = plates.filter((p) => p && p.name && byName(p.name));
+  savePlates();
   enforce();
   saveCart();
 }
 function change(id, d) {
   flash = '';
-  const q = (cart.items[id] || 0) + d;
-  if (q <= 0) delete cart.items[id]; else cart.items[id] = q;
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
   enforce();
   saveCart();
   rerender();
 }
-function changePlate(uid, d) {
-  const p = cart.plates.find((x) => x.uid === uid);
-  if (!p) return;
-  p.qty += d;
-  if (p.qty <= 0) cart.plates = cart.plates.filter((x) => x !== p);
-  enforce();
-  saveCart();
-  rerender();
+
+/* ---------- menu data fixes ---------- */
+function prepareItems() {
+  const L = (s) => String(s || '').trim().toLowerCase();
+  items.forEach((i) => {
+    let g = GROUPS.find((x) => L(x) === L(i.grp)) || GROUPS.find((x) => SEC_ORDER[x].some((s) => L(s) === L(i.section)));
+    if (i.category === 'drink') g = 'Drinks';
+    if (/shawarma|parfait|fruit salad|meat pie|hotdog/i.test(i.name) && g !== 'Drinks') g = 'Snacks';
+    i.grp = g || 'Native';
+    if (i.grp === 'Snacks' && !SEC_ORDER.Snacks.includes(i.section)) i.section = /shawarma/i.test(i.name) ? 'Shawarma' : /parfait/i.test(i.name) ? 'Parfaits' : 'Pies & Fruit';
+    FIX.forEach(([re, p]) => { if (re.test(i.name)) i.price = p; });
+    if (i.grp === 'Native' && i.section === 'Soups') i.price = PLATE.base + PLATE.meats + (/vegetable/i.test(i.name) ? PLATE.veg : 0);
+  });
+  const add = (re, grp, o) => { if (!items.some((i) => i.grp === grp && re.test(i.name))) items.push(Object.assign({ id: 'v-' + o.name.toLowerCase().replace(/\W+/g, '-'), grp, category: grp === 'Drinks' ? 'drink' : 'food', description: '', available_from: '12:00:00', available_to: '22:00:00', active: true }, o)); };
+  add(/^beans$/i, 'Continental', { name: 'Beans', price: 600, section: 'Add-ons', addon: true, description: 'Per portion' });
+  add(/moimoi/i, 'Continental', { name: 'Moimoi', price: 400, section: 'Add-ons', addon: true, description: 'Per piece' });
+  add(/egg/i, 'Continental', { name: 'Boiled Egg', price: 400, section: 'Add-ons', addon: true });
+  add(/fried fish/i, 'Continental', { name: 'Fried Fish', price: 2000, section: 'Add-ons', addon: true });
+  add(/water/i, 'Drinks', { name: 'Bottle Water', price: 500, section: 'Drinks' });
 }
 
 /* ---------- shell ---------- */
@@ -161,11 +160,11 @@ function shell() {
     '<main id="main"></main>' +
     '<footer class="foot"><div class="wrapx"><div class="fgrid">' +
     '<div><h4>Swieetz Foods</h4><p>Good food, sweet moments.<br>Ugbomro, Warri, Delta State.</p></div>' +
-    '<div><h4>Explore</h4><a href="menu.html">Menu</a><a href="plan.html">Meal plan</a><a href="how-it-works.html">How it works</a><a href="reviews.html">Reviews</a></div>' +
+    '<div><h4>Explore</h4><a href="menu.html#all">Menu</a><a href="plan.html">Meal plan</a><a href="how-it-works.html">How it works</a><a href="reviews.html">Reviews</a></div>' +
     '<div><h4>Rewards</h4><a href="refer.html">Refer and earn</a><a href="wallet.html">Wallet</a><a href="account.html">Account</a></div>' +
-    '<div><h4>Contact</h4><a href="https://wa.me/2348135385076">WhatsApp 08135385076</a><p>Open 12 noon to 10pm</p></div>' +
+    '<div><h4>Contact</h4><a href="https://wa.me/' + WHATSAPP + '">WhatsApp 08135385076</a><p>Open 12 noon to 10pm</p></div>' +
     '</div><p class="copyr">© ' + new Date().getFullYear() + ' Swieetz Foods. ' + PHRASE + '.</p></div></footer>' +
-    '<nav class="bnav" aria-label="Main">' + bl + '</nav><div id="floatbar" class="floatbar"></div><div id="sheet"></div>';
+    '<nav class="bnav" aria-label="Main">' + bl + '</nav><div id="sheet"></div><div id="floatbar" class="floatbar"></div>';
 }
 
 function updateHeader() {
@@ -174,10 +173,9 @@ function updateHeader() {
   $('cc').textContent = lines;
   $('ct').textContent = lines ? naira(cartTotal()) : 'Cart';
   const fb = $('floatbar');
-  if (PAGE === 'menu' && lines) {
+  if (PAGE === 'menu' && lines && !sheet) {
     const packs = packCount();
-    fb.innerHTML = '<div class="fb"><div><div class="tot">' + naira(cartTotal()) + '</div><div class="warn">' +
-      lines + (lines === 1 ? ' item' : ' items') + (packs ? ' · incl. ' + packs + (packs === 1 ? ' takeaway pack' : ' takeaway packs') : '') +
+    fb.innerHTML = '<div class="fb"><div><div class="tot">' + naira(cartTotal()) + '</div><div class="warn">' + lines + (lines === 1 ? ' item' : ' items') + (packs ? ' · incl. ' + packs + (packs === 1 ? ' takeaway pack' : ' takeaway packs') : '') +
       '</div></div><a class="btn gold" href="checkout.html">Checkout</a></div>';
   } else { fb.innerHTML = ''; }
 }
@@ -205,57 +203,104 @@ function qtyControls(i, q, dis) {
 function itemRow(i) {
   const now = nowLagos();
   const open = isOpen(i, now);
-  const blocked = i.addon && !hasMain();
-  const q = cart.items[i.id] || 0;
+  const blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
+  const q = cart[i.id] || 0;
   const pick = weather && weather.mode === i.season;
+  const why = i.needs_soup ? 'Add a soup first' : 'Add a meal first';
   const avail = open
-    ? (blocked ? '<span class="avail">Add a meal first</span>' : '<span class="avail ok">Available now</span>')
+    ? (blocked ? '<span class="avail">' + why + '</span>' : '<span class="avail ok">Available now</span>')
     : '<span class="avail">' + (now < hhmm(i.available_from) ? 'Available from ' + fmt12(i.available_from) : 'Back tomorrow at ' + fmt12(i.available_from)) + '</span>';
+  const unit = /rice|^beans$/i.test(i.name) ? '<span class="tagpick">per portion</span>' : /moimoi/i.test(i.name) ? '<span class="tagpick">each</span>' : '';
   const img = i.photo_url ? '<img class="thumb" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '';
   return '<div class="item' + (open ? '' : ' off') + (img ? ' hasimg' : '') + '">' + img + '<div class="ibody"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
     (i.description ? '<div class="desc">' + esc(i.description) + '</div>' : '') +
-    '<div class="sub">' + avail + (pick ? '<span class="tagpick">Today’s pick</span>' : '') +
+    '<div class="sub">' + avail + unit + (pick ? '<span class="tagpick">Today’s pick</span>' : '') +
     '<div class="qty">' + qtyControls(i, q, !open || blocked ? ' disabled' : '') + '</div></div></div></div>';
 }
+
+/* ---------- plate builder ---------- */
+const extraProt = () => items.filter((i) => i.grp === 'Native' && i.section === 'Plate Add-ons' && !/extra|beans|egg/i.test(i.name)).map((i) => ({ name: i.name, price: i.price }));
+const meatList = () => items.filter((i) => i.grp === 'Native' && i.section === 'Plate Add-ons' && MEAT_CHOICES.includes(i.name)).map((i) => i.name);
+const platePrice = (p) => PLATE.base + MODES[p.mode][1] + (/vegetable/i.test(p.name) ? PLATE.veg : 0);
+const plateExtra = (p) => p.ex.sw * PLATE.swallow + p.ex.beans * PLATE.beans + p.ex.egg * PLATE.egg + Object.entries(p.ex.prot).reduce((a, [n, q]) => a + q * ((extraProt().find((x) => x.name === n) || {}).price || 0), 0);
+const plateUnit = (p) => platePrice(p) + plateExtra(p);
+const plateDesc = (p) => [p.mode === 'meats' ? p.meats.join(' + ') : MODES[p.mode][0], p.kind === 'soup' ? SWS[p.sw] : '', p.ex.sw ? p.ex.sw + ' extra swallow' : '', p.ex.beans ? p.ex.beans + ' beans' : '', p.ex.egg ? p.ex.egg + ' egg' : ''].concat(Object.entries(p.ex.prot).map(([n, q]) => q + ' extra ' + n)).filter(Boolean).join(' · ');
+const canAdd = () => bld && (bld.mode !== 'meats' || bld.meats.length === 2) && (bld.kind !== 'soup' || bld.sw !== null);
+const plateRows = () => plates.map((p, k) => '<div class="item"><div class="line"><span class="nm">' + esc(p.name) + ' plate</span><span class="dots"></span><span class="pr">' + naira(plateUnit(p) * p.qty) + '</span></div><div class="desc">' + esc(plateDesc(p)) + '</div><div class="sub"><div class="qty"><button class="sq" data-b="pq" data-i="' + k + '" data-d="-1">−</button><span class="n">' + p.qty + '</span><button class="sq plus" data-b="pq" data-i="' + k + '" data-d="1">+</button></div></div></div>').join('');
+const xrow = (label, price, key, n) => '<div class="xrow' + (n ? ' on' : '') + '"><span>' + label + ' <small>' + naira(price) + '</small></span><div class="qty"><button class="sq" data-b="xq" data-x="' + esc(key) + '" data-d="-1">−</button><span class="n">' + n + '</span><button class="sq plus" data-b="xq" data-x="' + esc(key) + '" data-d="1">+</button></div></div>';
+const chip = (on, attrs, label) => '<button class="fchip' + (on ? ' on' : '') + '" ' + attrs + '>' + (on ? '✓ ' : '') + label + '</button>';
+
+function renderSheet() {
+  const el = $('sheet'); if (!el) return;
+  const old = el.querySelector('.sh2'), st = old ? old.scrollTop : 0;
+  document.body.style.overflow = sheet ? 'hidden' : '';
+  if (!sheet) { el.innerHTML = ''; return; }
+  let h = '<div class="shbk" data-b="close"></div><div class="sh2">';
+  if (sheet === 'drinks') {
+    const dr = items.filter((i) => i.grp === 'Drinks' && isOpen(i, nowLagos())).slice(0, 6);
+    h += '<h3>Added. Want a cold drink with that?</h3><p class="note">Tap + to add a chilled drink to your order.</p>' + dr.map((i) => '<div class="xrow"><span>' + esc(i.name) + ' <small>' + naira(i.price) + '</small></span><div class="qty">' + qtyControls(i, cart[i.id] || 0, '') + '</div></div>').join('') + '<div class="actions"><a class="btn gold" href="checkout.html">Go to checkout</a><button class="btn outline" data-b="close">Keep browsing</button></div>';
+  } else if (bld) {
+    const b = bld, soup = b.kind === 'soup';
+    h += '<h3>' + esc(b.name) + ' plate</h3><p class="note">' + (soup ? 'Includes two meats and two swallows.' : 'Includes rice (one portion) and two meats.') + '</p><h4>1. Choose your protein</h4><div class="goals">' +
+      Object.keys(MODES).map((m) => chip(b.mode === m, 'data-b="mode" data-m="' + m + '"', MODES[m][0] + ' · ' + naira(platePrice(Object.assign({}, b, { mode: m }))))).join('') + '</div>';
+    if (b.mode === 'meats') h += '<h4>Pick 2 meats (' + b.meats.length + '/2)</h4><div class="goals">' + meatList().map((n) => chip(b.meats.includes(n), 'data-b="meat" data-n="' + esc(n) + '"', esc(n))).join('') + '</div>';
+    if (soup) h += '<h4>2. Choose your swallows</h4><div class="goals">' + SWS.map((s, i) => chip(b.sw === i, 'data-b="sw" data-i="' + i + '"', s)).join('') + '</div>';
+    h += '<h4>' + (soup ? '3' : '2') + '. Add extras</h4>' + (soup ? xrow('Extra swallow', PLATE.swallow, 'sw', b.ex.sw) : xrow('Beans (per portion)', PLATE.beans, 'beans', b.ex.beans) + xrow('Egg', PLATE.egg, 'egg', b.ex.egg)) +
+      extraProt().map((x) => xrow('Extra ' + esc(x.name), x.price, 'p:' + x.name, b.ex.prot[x.name] || 0)).join('') +
+      '<div class="sbar"><div><b>' + naira(plateUnit(b) + PACK) + '</b><div class="note">incl. ' + naira(PACK) + ' takeaway pack</div></div><button class="btn gold" data-b="add"' + (canAdd() ? '' : ' disabled') + '>Add to cart</button></div>';
+  }
+  el.innerHTML = h + '</div>';
+  const nw = el.querySelector('.sh2'); if (nw) nw.scrollTop = st;
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('[data-b]'); if (!t) return;
+  const a = t.getAttribute('data-b'), g = (k) => t.getAttribute(k);
+  if (a === 'open') { bld = { kind: g('data-k'), name: g('data-n'), mode: 'meats', meats: [], sw: null, ex: { sw: 0, beans: 0, egg: 0, prot: {} } }; sheet = 'build'; }
+  else if (a === 'close') { sheet = ''; bld = null; }
+  else if (a === 'mode') bld.mode = g('data-m');
+  else if (a === 'meat') { const n = g('data-n'), k = bld.meats.indexOf(n); if (k >= 0) bld.meats.splice(k, 1); else if (bld.meats.length < 2) bld.meats.push(n); }
+  else if (a === 'sw') bld.sw = +g('data-i');
+  else if (a === 'xq') { const x = g('data-x'), d = +g('data-d'); if (x.indexOf('p:') === 0) { const n = x.slice(2), q = Math.max(0, (bld.ex.prot[n] || 0) + d); if (q) bld.ex.prot[n] = q; else delete bld.ex.prot[n]; } else bld.ex[x] = Math.max(0, bld.ex[x] + d); }
+  else if (a === 'add') { if (!canAdd()) return; plates.push(Object.assign({}, bld, { qty: 1, meats: bld.meats.slice(), ex: JSON.parse(JSON.stringify(bld.ex)) })); savePlates(); bld = null; sheet = 'drinks'; updateHeader(); }
+  else if (a === 'pq') { const k = +g('data-i'); plates[k].qty += +g('data-d'); if (plates[k].qty <= 0) plates.splice(k, 1); savePlates(); rerender(); return; }
+  renderSheet();
+  updateHeader();
+});
 
 /* ---------- home ---------- */
 function renderHome() {
   const open = isShopOpen();
   const now = nowLagos();
-  const soupPrices = items.filter((i) => i.kind === 'soup').map((i) => i.price);
-  const rows = [];
-  if (soupPrices.length) rows.push(['Soup Plate · soup, two meats, two swallows', Math.min(...soupPrices)]);
-  ['Jollof Rice', 'Chicken Shawarma', 'Abacha', 'Goat Meat Pepper Soup', '250ml Exotic Parfait'].forEach((n) => { const i = byName(n); if (i) rows.push([i.name, i.price]); });
-  const favs = ['Jollof Rice', 'Abacha', 'Chicken Shawarma', '250ml Exotic Parfait'].map(byName).filter(Boolean);
-  const soupCard = soupPrices.length ? '<div class="pick"><div class="pt"><span class="pi">' + ic('pot') + '</span><span class="avail ok">Build your own</span></div><h3>Soup Plate</h3><p class="note" style="margin:0">Any soup, two meats and two swallows</p><div class="pb"><b>From ' + naira(Math.min(...soupPrices)) + '</b><button class="add" data-build="soup">Build</button></div></div>' : '';
+  const preview = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', 'Big Grilled Chicken Lap, Chips & Salad', '250ml Exotic Parfait'].map(byName).filter(Boolean);
+  const favs = ['Jollof Rice', 'Chicken Shawarma', '250ml Exotic Parfait', 'Medium Chicken Salad'].map(byName).filter(Boolean);
   $('main').innerHTML =
     '<section class="hero"><div class="wrapx herogrid"><div>' +
     '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · opens 12 noon') + '</span>' +
     '<p class="eyebrow">Ugbomro · Warri</p>' +
     '<h1>Good food,<br><em>sweet moments.</em></h1>' +
-    '<p class="lead">Native dishes, grills, shawarma and chilled drinks, prepared fresh in Ugbomro and delivered across Warri.</p>' +
+    '<p class="lead">Soup plates, Banga rice, grills, shawarma and chilled drinks, prepared fresh in Ugbomro and delivered across Warri.</p>' +
     '<div class="cta"><a class="btn gold" href="menu.html#all">Order now</a><a class="btn ghost" href="how-it-works.html">How it works</a></div>' +
     (weather ? '<p class="wline">' + weatherText() + '</p>' : '') +
     '<ul class="facts"><li>' + ic('clock') + '12 noon to 10pm</li><li>' + ic('pin') + 'Delivery from ₦1,200</li><li>' + ic('bag') + 'Pickup available</li></ul></div>' +
     '<div><div class="mcard"><p class="mtag">Fresh from our kitchen</p><h2>Today at Swieetz</h2>' +
-    rows.map((r) => '<div class="mrow"><span>' + esc(r[0]) + '</span><i></i><b>' + naira(r[1]) + '</b></div>').join('') +
+    preview.map((i) => '<div class="mrow"><span>' + esc(i.name) + '</span><i></i><b>' + naira(i.price) + '</b></div>').join('') +
     '<a class="mlink" href="menu.html#all">View the full menu →</a></div></div></div></section>' +
 
     '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">The menu</p><h2>Everything we serve, beautifully organised</h2><p>Four sections, one clear menu. Tap a section to jump straight in.</p></div>' +
-    '<div class="tiles">' + GROUPS.map((g, n) => '<a class="tile" href="menu.html#' + g.toLowerCase() + '"><span class="tn"><span>0' + (n + 1) + '</span></span><span class="ib">' + ic(GICON[g]) + '</span><h3>' + g + '</h3><p>' + GBLURB[g] + '</p><span class="go2">Explore →</span></a>').join('') + '</div>' +
-    '<p style="margin-top:26px"><a class="btn outline" href="menu.html#all">View the full menu</a></p></div></section>' +
+    '<div class="tiles">' + GROUPS.map((g, n) => '<a class="tile" href="menu.html#' + g.toLowerCase() + '"><span class="tn"><span>0' + (n + 1) + '</span></span><span class="ib">' + ic(GICON[g]) + '</span><h3>' + g + '</h3><p>' + GBLURB[g] + '</p><span class="go2">Explore →</span></a>').join('') + '</div></div></section>' +
 
     '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">How it works</p><h2>From menu to doorstep in three steps</h2></div><div class="steps3">' +
-    '<div class="st"><b>01</b><h3>Choose your meal</h3><p>Build a soup plate, pick a rice or grill, and add your drinks and snacks.</p></div>' +
+    '<div class="st"><b>01</b><h3>Choose your meal</h3><p>Build a soup plate with two meats and two swallows, or pick grills, shawarma and drinks.</p></div>' +
     '<div class="st"><b>02</b><h3>Delivery or pickup</h3><p>We deliver across Ugbomro and nearby areas, or you can collect from our kitchen.</p></div>' +
     '<div class="st"><b>03</b><h3>Earn as you eat</h3><p>Collect food credit when friends order and a free treat every week you order three times.</p></div></div></div></section>' +
 
-    '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' + soupCard +
+    (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
-        const o = isOpen(i, now), blocked = i.addon && !hasMain();
+        const o = isOpen(i, now), blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
         return '<div class="pick"><div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
-          '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart.items[i.id] || 0, !o || blocked ? ' disabled' : '') + '</div></div></div>';
-      }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' +
+          '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart[i.id] || 0, !o || blocked ? ' disabled' : '') + '</div></div></div>';
+      }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' : '') +
 
     '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
     '<div class="rcard"><h3>Refer and earn 10%</h3><p>Share your link and earn 10% of the food value of every order your friends place, for as long as they keep ordering.</p><a class="btn gold" href="refer.html">Get my link</a></div>' +
@@ -266,180 +311,100 @@ function renderHome() {
 }
 
 /* ---------- menu ---------- */
-function plateCard(kind) {
-  const list = items.filter((i) => i.kind === kind);
-  if (!list.length) return '';
-  const now = nowLagos();
-  const open = list.some((i) => isOpen(i, now));
-  const min = Math.min(...list.map((i) => i.price));
-  const soup = kind === 'soup';
-  const lines = soup ? ['Any soup of your choice', 'Two meats', 'Two swallows: Eba or Akpu (Fufu)'] : ['Banga rice', 'Two meats'];
-  const note = soup ? 'Vegetable soup is ' + naira(3000) + '.' : 'Available until ' + fmt12(list[0].available_to) + '.';
-  return '<div class="card plate"><div class="pl-top"><h3 class="ctitle" style="border:0;padding:0;margin:0">' + (soup ? 'Soup Plate' : 'Banga Rice Plate') + '</h3><span class="pl-price">' + naira(min) + '</span></div>' +
-    '<ul class="pl-list">' + lines.map((l) => '<li>' + l + '</li>').join('') + '</ul>' +
-    '<p class="note">' + note + ' Swap the meats for fried fish or dried catfish, and add extras.</p>' +
-    '<button class="btn pink" data-build="' + kind + '"' + (open ? '' : ' disabled') + '>' + (open ? 'Build your plate' : 'Not available right now') + '</button></div>';
+function groupHtml(g) {
+  const secs = new Map();
+  items.filter((i) => i.grp === g).forEach((i) => { const s = i.section || 'Other'; if (!secs.has(s)) secs.set(s, []); secs.get(s).push(i); });
+  const order = SEC_ORDER[g] || [];
+  const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+  let h = '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
+  if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup, two meats and two swallows (Eba or Akpu). Vegetable soup is ' + naira(PLATE.base + PLATE.meats + PLATE.veg) + '. Tap a soup to build your plate.</p><div class="plates">' +
+    (secs.get('Soups') || []).map((s) => '<button class="plate" data-b="open" data-k="soup" data-n="' + esc(s.name) + '"><b>' + esc(s.name) + '</b><small>' + naira(s.price) + '</small></button>').join('') + '</div></div>';
+  keys.forEach((k) => {
+    if (g === 'Native' && ['Soups', 'Plate Add-ons'].includes(k)) return;
+    let rows = secs.get(k), extra = '';
+    const bg = g === 'Native' && k === 'Rice & Abacha' ? rows.find((i) => /banga rice/i.test(i.name)) : null;
+    if (bg) { rows = rows.filter((i) => i !== bg); extra = '<button class="plate wide" data-b="open" data-k="banga" data-n="' + esc(bg.name) + '"><b>Banga Rice plate</b><small>' + naira(PLATE.base + PLATE.meats) + ' · rice and two meats</small></button>'; }
+    const hint = g === 'Continental' && k === 'Add-ons' ? 'Beans ' + naira(PLATE.beans) + ' per portion · Moimoi ₦400 each · Egg ' + naira(PLATE.egg) + ' · Fried fish ₦2,000' : HINTS[k];
+    h += '<div class="card' + (g === 'Drinks' || g === 'Snacks' ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + extra + rows.map(itemRow).join('') + '</div>';
+  });
+  return h + '</div></section>';
 }
-
 function renderMenu() {
   const names = GROUPS.filter((g) => items.some((i) => i.grp === g));
   const show = menuFilter === 'All' ? names : names.filter((g) => g === menuFilter);
-  const chips = '<button class="fchip' + (menuFilter === 'All' ? ' on' : '') + '" data-filter="All">All</button>' +
-    names.map((n) => '<button class="fchip' + (n === menuFilter ? ' on' : '') + '" data-filter="' + n + '">' + ic(GICON[n]) + n + '</button>').join('');
-  let html = pagehead('Fresh daily · 12 noon to 10pm', 'Our Menu', 'Native, Continental, Snacks and Drinks. Plates are priced all-in, and takeaway packs are added for you.') +
-    '<div class="filters"><div class="wrapx fin">' + chips + '</div></div><div class="inner" style="padding-top:18px"><div class="wrapx">' +
-    weatherBanner() + (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '');
-  show.forEach((g) => {
-    const list = items.filter((i) => i.grp === g && !i.kind && !i.plate_for);
-    const secs = new Map();
-    list.forEach((i) => { const s = i.section || 'Other'; if (!secs.has(s)) secs.set(s, []); secs.get(s).push(i); });
-    const order = SEC_ORDER[g] || [];
-    const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-    html += '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
-    if (g === 'Native') html += plateCard('soup') + plateCard('banga');
-    keys.forEach((k) => {
-      html += '<div class="card' + (g === 'Drinks' || g === 'Snacks' ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (HINTS[k] ? '<p class="hint">' + HINTS[k] + '</p>' : '') + secs.get(k).map(itemRow).join('') + '</div>';
-    });
-    html += '</div></section>';
-  });
-  html += '</div></div>';
-  $('main').innerHTML = html;
-}
-
-/* ---------- plate builder ---------- */
-const adj = (obj, id, d) => { obj[id] = (obj[id] || 0) + d; if (obj[id] <= 0) delete obj[id]; };
-function openBuilder(kind) {
-  const list = items.filter((i) => i.kind === kind);
-  if (!list.length) return;
-  builder = { kind, soupId: list[0].id, protein: 'meats', sw: ['Eba', 'Eba'], extras: {}, drinks: {} };
-  renderSheet();
-}
-function renderSheet() {
-  const el = $('sheet');
-  if (!builder) { el.innerHTML = ''; document.body.classList.remove('lock'); return; }
-  document.body.classList.add('lock');
-  const old = el.querySelector('.sh-body');
-  const keep = old ? old.scrollTop : 0;
-  const b = builder, isSoup = b.kind === 'soup', now = nowLagos();
-  const bases = items.filter((i) => i.kind === b.kind);
-  const cur = byId(b.soupId);
-  const unit = plateUnit({ itemId: b.soupId, protein: b.protein, extras: b.extras });
-  const exTotal = Object.entries(b.extras).reduce((a, [id, q]) => a + (byId(id) ? byId(id).price * q : 0), 0);
-  const drTotal = Object.entries(b.drinks).reduce((a, [id, q]) => a + (byId(id) ? byId(id).price * q : 0), 0);
-  const total = unit + drTotal + PACK;
-  const open = cur ? isOpen(cur, now) : false;
-  let n = 0;
-  let h = '<div class="sheet-bg" data-bclose="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Build your plate"><div class="sh-head"><div><p class="eyebrow" style="margin-bottom:6px">Build your plate</p><h2>' + (isSoup ? 'Soup Plate' : 'Banga Rice Plate') + '</h2></div><button class="sh-x" data-bclose="1" aria-label="Close">×</button></div><div class="sh-body">';
-  if (isSoup) {
-    n++;
-    h += '<h3 class="sh-h">' + n + '. Choose your soup</h3><div class="opts">' + bases.map((s) => '<button class="opt' + (s.id == b.soupId ? ' on' : '') + '" data-bsoup="' + s.id + '"><span>' + esc(s.name.replace(/ Soup$/, '')) + '</span><small>' + naira(s.price) + '</small></button>').join('') + '</div>';
-  }
-  n++;
-  h += '<h3 class="sh-h">' + n + '. Your protein</h3><div class="opts">' + [['meats', 'Two meats', 'Included'], ['fish', 'Fried fish', 'Instead of the meats'], ['catfish', 'Dried catfish', 'Instead of the meats']].map((o) => '<button class="opt' + (b.protein === o[0] ? ' on' : '') + '" data-bprot="' + o[0] + '"><span>' + o[1] + '</span><small>' + o[2] + '</small><small>Plate ' + naira(plateUnit({ itemId: b.soupId, protein: o[0], extras: {} })) + '</small></button>').join('') + '</div>';
-  if (isSoup) {
-    n++;
-    h += '<h3 class="sh-h">' + n + '. Your two swallows</h3>' + [0, 1].map((k) => '<div class="swrow"><b>Swallow ' + (k + 1) + '</b><div class="opts">' + SWALLOWS.map((s) => '<button class="opt' + (b.sw[k] === s ? ' on' : '') + '" data-bsw="' + k + '" data-bv="' + s + '"><span>' + s + '</span></button>').join('') + '</div></div>').join('');
-  }
-  const addons = items.filter((i) => i.plate_for === b.kind);
-  if (addons.length) {
-    n++;
-    h += '<h3 class="sh-h">' + n + '. Add-ons (optional)</h3>' + addons.map((a) => {
-      const q = b.extras[a.id] || 0;
-      return '<div class="addrow' + (q ? ' on' : '') + '"><div><b>' + esc(a.name) + '</b><div class="note">+' + naira(a.price) + '</div></div><div class="qty">' + (q ? '<button class="sq" data-bx="' + a.id + '" data-d="-1" aria-label="Remove one">−</button><span class="n">' + q + '</span>' : '') + '<button class="' + (q ? 'sq plus' : 'add') + '" data-bx="' + a.id + '" data-d="1" aria-label="Add one">' + (q ? '+' : 'Add') + '</button></div></div>';
-    }).join('');
-  }
-  const drinks = ['Bottle Water', 'Sprite (Can)', 'Fanta (Can)', 'Coke (Can)', 'Tiger Nut Drink (Small)'].map(byName).filter(Boolean);
-  if (drinks.length) {
-    n++;
-    h += '<h3 class="sh-h">' + n + '. Add a chilled drink</h3><div class="drinkrow">' + drinks.map((d) => {
-      const q = b.drinks[d.id] || 0;
-      return '<div class="dk' + (q ? ' on' : '') + '"><b>' + esc(d.name) + '</b><div class="note">' + naira(d.price) + '</div><div class="qty" style="margin:10px 0 0">' + (q ? '<button class="sq" data-bdr="' + d.id + '" data-d="-1" aria-label="Remove one">−</button><span class="n">' + q + '</span>' : '') + '<button class="' + (q ? 'sq plus' : 'add') + '" data-bdr="' + d.id + '" data-d="1" aria-label="Add one">' + (q ? '+' : 'Add') + '</button></div></div>';
-    }).join('') + '</div>';
-  }
-  h += '</div><div class="sh-foot"><p class="sh-sum">Plate ' + naira(unit - exTotal) + (exTotal ? ' · Add-ons ' + naira(exTotal) : '') + (drTotal ? ' · Drinks ' + naira(drTotal) : '') + ' · Takeaway pack ' + naira(PACK) + '</p><button class="btn pink" style="width:100%" data-badd="1"' + (open ? '' : ' disabled') + '>' + (open ? 'Add to cart · ' + naira(total) : 'Not available right now') + '</button></div></div>';
-  el.innerHTML = h;
-  const nb = el.querySelector('.sh-body');
-  if (nb) nb.scrollTop = keep;
-}
-function addBuilt() {
-  const b = builder;
-  const it = byId(b.soupId);
-  if (!it || !isOpen(it, nowLagos())) return;
-  cart.plates.push({ uid: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), itemId: it.id, protein: b.protein, sw: b.sw.slice(), extras: Object.assign({}, b.extras), qty: 1 });
-  Object.entries(b.drinks).forEach(([id, q]) => { if (q > 0) cart.items[id] = (cart.items[id] || 0) + q; });
-  builder = null;
-  saveCart();
-  flash = 'Plate added to your cart.';
-  renderSheet();
-  rerender();
+  const chips = '<button class="fchip' + (menuFilter === 'All' ? ' on' : '') + '" data-filter="All">All</button>' + names.map((n) => '<button class="fchip' + (n === menuFilter ? ' on' : '') + '" data-filter="' + n + '">' + ic(GICON[n]) + n + '</button>').join('');
+  $('main').innerHTML = pagehead('Fresh daily · 12 noon to 10pm', 'Our Menu', 'Native, Continental, Snacks and Drinks. Takeaway packs are added for you.') +
+    '<div class="filters"><div class="wrapx fin">' + chips + '</div></div><div class="inner" style="padding-top:18px"><div class="wrapx">' + weatherBanner() + (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') + show.map(groupHtml).join('') + '</div></div>';
 }
 
 /* ---------- checkout ---------- */
+function totals() {
+  const packs = packCount(), food = foodTotal();
+  const zone = zones.find((z) => z.id == zoneId);
+  const delivery = fulfil === 'delivery';
+  const fee = delivery && zone ? zone.fee : 0;
+  return { packs, food, zone, delivery, fee, total: food + packs * PACK + fee };
+}
+function waLink() {
+  const t = totals(), lines = [];
+  plates.forEach((p) => lines.push(p.qty + ' x ' + p.name + ' plate (' + plateDesc(p) + ') - ' + naira(plateUnit(p) * p.qty)));
+  Object.keys(cart).forEach((id) => { const i = byId(id); if (i) lines.push(cart[id] + ' x ' + i.name + ' - ' + naira(i.price * cart[id])); });
+  const who = (profile && profile.name) || '';
+  const msg = 'Hello Swieetz Foods, I would like to order:\n' + lines.join('\n') + (t.packs ? '\nTakeaway packs x ' + t.packs + ': ' + naira(t.packs * PACK) : '') +
+    '\n' + (t.delivery ? 'Delivery to ' + (t.zone ? t.zone.name : '') + ': ' + naira(t.fee) + '\nAddress: ' + ls.get('swz_addr', '') : 'Pickup from the kitchen') +
+    '\nTotal: ' + naira(t.total) + (who ? '\nName: ' + who : '');
+  return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+}
 function renderCheckout() {
-  const ids = Object.keys(cart.items);
+  const ids = Object.keys(cart);
   let body;
-  if (!ids.length && !cart.plates.length) {
+  if (!ids.length && !plates.length) {
     body = '<div class="card empty"><h2 class="ctitle" style="border:0">Your cart is empty</h2><p>Add something tasty from the menu.</p><a class="btn pink" href="menu.html#all">Browse the menu</a></div>';
   } else {
-    const packs = packCount(), food = foodTotal();
-    const zone = zones.find((z) => z.id == zoneId);
-    const delivery = fulfil === 'delivery';
-    const fee = delivery && zone ? zone.fee : 0;
-    const total = food + packs * PACK + fee;
-    const now = nowLagos();
-    const plateRows = cart.plates.map((p) => '<div class="item"><div class="line"><span class="nm">' + esc(plateTitle(p)) + '</span><span class="dots"></span><span class="pr">' + naira(plateUnit(p) * p.qty) + '</span></div><div class="desc">' + esc(plateDetail(p)) + '</div><div class="sub"><span class="note">' + naira(plateUnit(p)) + ' each</span><div class="qty"><button class="sq" data-pl="' + p.uid + '" data-d="-1" aria-label="Remove one">−</button><span class="n">' + p.qty + '</span><button class="sq plus" data-pl="' + p.uid + '" data-d="1" aria-label="Add one">+</button></div></div></div>').join('');
-    const rows = ids.map((id) => {
+    const t = totals(), now = nowLagos();
+    const rows = plateRows() + ids.map((id) => {
       const i = byId(id);
-      return '<div class="item"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price * cart.items[id]) + '</span></div><div class="sub"><span class="note">' + naira(i.price) + ' each</span><div class="qty">' + qtyControls(i, cart.items[id], isOpen(i, now) ? '' : ' disabled') + '</div></div></div>';
+      return '<div class="item"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price * cart[id]) + '</span></div><div class="sub"><span class="note">' + naira(i.price) + ' each</span><div class="qty">' + qtyControls(i, cart[id], isOpen(i, now) ? '' : ' disabled') + '</div></div></div>';
     }).join('');
-    const hasDrink = ids.some((id) => byId(id).category === 'drink');
-    const drinkCard = hasDrink ? '' : '<div class="card"><h2 class="ctitle">Add a chilled drink</h2>' + ['Bottle Water', 'Sprite (Can)', 'Fanta (Can)', 'Coke (Can)'].map(byName).filter(Boolean).map((d) => '<div class="item"><div class="line"><span class="nm">' + esc(d.name) + '</span><span class="dots"></span><span class="pr">' + naira(d.price) + '</span></div><div class="sub"><div class="qty">' + qtyControls(d, 0, '') + '</div></div></div>').join('') + '</div>';
-    const feeText = !delivery ? 'Free' : zone ? naira(fee) : 'Choose your area';
-    body = '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + plateRows + rows +
-      (packs ? '<div class="line" style="padding-top:12px"><span class="nm">Takeaway ' + (packs === 1 ? 'pack' : 'packs') + ' × ' + packs + '</span><span class="dots"></span><span class="pr">' + naira(packs * PACK) + '</span></div>' : '') +
-      '<div class="line"><span class="nm">Delivery fee' + (delivery && zone ? ' · ' + esc(zone.name) : '') + '</span><span class="dots"></span><span class="pr">' + feeText + '</span></div>' +
-      '<div class="line total"><span class="nm">Total</span><span class="dots"></span><span class="pr">' + naira(total) + '</span></div></div>' +
-      '<div class="card gold"><h2 class="ctitle">Delivery or pickup</h2><div class="goals" style="margin-top:14px"><button class="fchip' + (delivery ? ' on' : '') + '" data-ful="delivery">Delivery</button><button class="fchip' + (!delivery ? ' on' : '') + '" data-ful="pickup">Pickup · free</button></div>' +
-      (delivery
+    const feeText = !t.delivery ? 'Free' : t.zone ? naira(t.fee) : 'Choose your area';
+    const addr = ls.get('swz_addr', '');
+    const ready = !t.delivery || (t.zone && addr.trim());
+    body = '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
+      (t.packs ? '<div class="line" style="padding-top:12px"><span class="nm">Takeaway ' + (t.packs === 1 ? 'pack' : 'packs') + ' × ' + t.packs + '</span><span class="dots"></span><span class="pr">' + naira(t.packs * PACK) + '</span></div>' : '') +
+      '<div class="line"><span class="nm">Delivery fee' + (t.delivery && t.zone ? ' · ' + esc(t.zone.name) : '') + '</span><span class="dots"></span><span class="pr">' + feeText + '</span></div>' +
+      '<div class="line total"><span class="nm">Total</span><span class="dots"></span><span class="pr">' + naira(t.total) + '</span></div></div>' +
+      '<div class="card gold"><h2 class="ctitle">Delivery or pickup</h2><div class="goals" style="margin-top:14px"><button class="fchip' + (t.delivery ? ' on' : '') + '" data-ful="delivery">Delivery</button><button class="fchip' + (!t.delivery ? ' on' : '') + '" data-ful="pickup">Pickup · free</button></div>' +
+      (t.delivery
         ? (zones.length
-          ? '<label class="field"><span>Your area</span><select id="f-zone"><option value="">Choose your area</option>' + zones.map((z) => '<option value="' + z.id + '"' + (z.id == zoneId ? ' selected' : '') + '>' + esc(z.name) + ' · ' + naira(z.fee) + '</option>').join('') + '</select></label><p class="note">The delivery fee depends on your area.</p>'
+          ? '<label class="field"><span>Your area</span><select id="f-zone"><option value="">Choose your area</option>' + zones.map((z) => '<option value="' + z.id + '"' + (z.id == zoneId ? ' selected' : '') + '>' + esc(z.name) + ' · ' + naira(z.fee) + '</option>').join('') + '</select></label>' +
+            '<label class="field"><span>Street and landmark</span><input id="f-addr" value="' + esc(addr) + '" placeholder="e.g. 12 Ugbomro Road, near the market"></label><p class="note">The delivery fee depends on your area. We call the phone number on your account when your rider is on the way.</p>'
           : '<p class="msg bad">Delivery areas could not be loaded. Please refresh the page.</p>')
         : '<p class="note">Collect from our kitchen in Ugbomro, Warri.</p>') +
-      '<p style="margin-top:18px"><button class="btn pink" disabled>Pay online (coming soon)</button></p></div>' + drinkCard + '</div>';
+      '<p style="margin-top:18px">' + (ready ? '<a class="btn pink" href="' + waLink() + '" target="_blank" rel="noopener">Send order on WhatsApp</a>' : '<button class="btn pink" disabled>Send order on WhatsApp</button>') + '</p>' +
+      (!ready ? '<p class="note">Choose your area and add your street to continue.</p>' : '') +
+      '<p><button class="btn outline" disabled>Pay online (coming soon)</button></p></div></div>';
   }
   $('main').innerHTML = pagehead('Almost there', 'Checkout', '') + inner(body);
 }
 
 /* ---------- meal planner ---------- */
-function resolve(entries) {
-  const out = [];
-  for (const e of entries) {
-    if (typeof e === 'string') {
-      const i = byName(e);
-      if (!i) return [];
-      out.push({ type: 'item', item: i });
-    } else {
-      const it = items.find((x) => x.name === e.plate && x.kind);
-      if (!it) return [];
-      out.push({ type: 'plate', spec: { uid: '', itemId: it.id, protein: e.protein, sw: e.sw.slice(), extras: {}, qty: 1 } });
-    }
-  }
+function resolve(names) {
+  if (names.some((n) => !byName(n))) return [];
+  const list = names.map(byName);
   const drink = weather && weather.mode === 'hot' ? byName('Tiger Nut Drink (Small)') : null;
-  if (drink) out.push({ type: 'item', item: drink });
-  return out;
+  return drink ? list.concat(drink) : list;
 }
 function pickCombo(list, d) {
   for (let k = 0; k < list.length; k++) { const r = resolve(list[(d + k) % list.length]); if (r.length) return r; }
   return [];
 }
-const comboPacks = (r) => r.reduce((a, l) => a + (l.type === 'plate' ? 1 : needsPack(l.item) ? 1 : 0), 0);
-const comboSum = (r) => r.reduce((a, l) => a + (l.type === 'plate' ? plateUnit(l.spec) : l.item.price), 0) + comboPacks(r) * PACK;
-const comboName = (r) => r.map((l) => l.type === 'plate' ? plateTitle(l.spec) + ' (' + plateDetail(l.spec) + ')' : l.item.name).join(' + ');
+const comboPacks = (r) => r.filter(needsPack).length;
+const comboSum = (r) => r.reduce((a, i) => a + i.price, 0) + comboPacks(r) * PACK;
 function planRow(title, r) {
   if (!r.length) return '<div class="tx"><b>' + title + '</b><div class="note">Coming soon</div></div>';
   planCache.push(r);
   return '<div class="tx"><div class="line"><span class="nm">' + title + '</span><span class="dots"></span><span class="pr">' + naira(comboSum(r)) + '</span></div>' +
-    '<div class="desc">' + esc(comboName(r)) + (comboPacks(r) ? ' · includes takeaway pack' : '') + '</div>' +
+    '<div class="desc">' + esc(r.map((i) => i.name).join(' + ')) + (comboPacks(r) ? ' · includes takeaway pack' : '') + '</div>' +
     '<div class="sub"><div class="qty"><button class="add" data-pc="' + (planCache.length - 1) + '">Add to cart</button></div></div></div>';
 }
 function renderPlan() {
@@ -448,10 +413,10 @@ function renderPlan() {
   const today = Math.max(0, DAYS.indexOf(new Date().toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long' })));
   const slot = now < '17:00' ? 'L' : 'D';
   const tips = [];
-  const goat = byName('Goat Meat Pepper Soup'), banga = items.find((i) => i.kind === 'banga');
+  const goat = byName('Goat Meat Pepper Soup'), banga = byName('Banga Rice');
   if (goat) tips.push(isOpen(goat, now) ? 'Goat meat pepper soup is available now, until 10pm.' : 'Goat meat pepper soup is served from 7pm to 10pm.');
   if (banga && isOpen(banga, now)) tips.push('Banga rice is available until 5pm.');
-  if (weather && weather.mode === 'cold') tips.push('It is cool in Warri today. A hot soup plate is a good choice.');
+  if (weather && weather.mode === 'cold') tips.push('It is cool in Warri today. A hot soup with swallow is a good choice.');
   if (weather && weather.mode === 'hot') tips.push('It is hot in Warri today. Add a chilled drink to your meal.');
   if (!isShopOpen()) tips.push('We are closed right now. We take orders from 12 noon to 10pm.');
   const sug = pickCombo(PLANS[goal][slot], today);
@@ -467,22 +432,15 @@ function renderPlan() {
 }
 function addMany(list) {
   const now = nowLagos();
-  let added = 0, skipped = 0;
-  list.forEach((l) => {
-    if (l.type === 'item') {
-      if (isOpen(l.item, now)) { cart.items[l.item.id] = (cart.items[l.item.id] || 0) + 1; added++; } else skipped++;
-    } else {
-      const it = byId(l.spec.itemId);
-      if (it && isOpen(it, now)) { cart.plates.push(Object.assign({}, l.spec, { uid: 'p' + Date.now() + Math.random().toString(36).slice(2, 6) })); added++; } else skipped++;
-    }
-  });
+  let added = 0;
+  list.forEach((i) => { if (isOpen(i, now)) { cart[i.id] = (cart[i.id] || 0) + 1; added++; } });
   enforce(); saveCart();
   if (added) { location.href = 'checkout.html'; return; }
   flash = 'Nothing could be added. Those items are not available at this time.';
   rerender();
 }
 
-/* ---------- accounts ---------- */
+/* ---------- accounts (email + password, phone kept on the profile) ---------- */
 const normPhone = (p) => {
   p = p.replace(/[\s()-]/g, '');
   if (p.startsWith('+')) return p;
@@ -490,7 +448,6 @@ const normPhone = (p) => {
   if (p.startsWith('0')) return '+234' + p.slice(1);
   return '+234' + p;
 };
-const friendly = (m) => /provider|disabled|not enabled|unsupported/i.test(m || '') ? 'Sign-in by SMS is not switched on yet. Please check back soon.' : (m || 'Something went wrong. Try again.');
 
 async function refreshUser() {
   if (!db) return;
@@ -498,28 +455,38 @@ async function refreshUser() {
   user = data.session ? data.session.user : null;
   profile = null;
   if (user) {
-    const r = await db.from('profiles').select('name, avatar, referral_code').eq('id', user.id).maybeSingle();
+    const r = await db.from('profiles').select('name, avatar, referral_code, phone').eq('id', user.id).maybeSingle();
     profile = r.data || null;
+    const mp = user.user_metadata && user.user_metadata.phone;
+    if (profile && !profile.phone && mp) {
+      const u = await db.from('profiles').update({ phone: mp }).eq('id', user.id);
+      if (!u.error) profile.phone = mp;
+    }
   }
 }
 
 function renderAccount() {
   let body;
   if (!user) {
-    const msg = auth.msg ? '<p class="msg' + (auth.bad ? ' bad' : '') + '">' + esc(auth.msg) + '</p>' : '';
-    const form = auth.step === 1
-      ? '<div class="card"><h2 class="ctitle">Sign up or log in</h2><p>New here? Add your name. Already a customer? Just enter your phone number.</p>' +
-        '<label class="field"><span>Your name (new customers)</span><input id="f-name" autocomplete="name" placeholder="e.g. Amaka Obi"></label>' +
+    const signup = auth.mode === 'signup';
+    const msg = auth.msg ? '<p class="msg' + (auth.bad ? ' bad' : ' good') + '">' + esc(auth.msg) + '</p>' : '';
+    const form = signup
+      ? '<div class="card"><h2 class="ctitle">Create your account</h2><p>We use your phone number to call you about your delivery.</p>' +
+        '<label class="field"><span>Your name</span><input id="f-name" autocomplete="name" placeholder="e.g. Amaka Obi"></label>' +
+        '<label class="field"><span>Email</span><input id="f-email" type="email" autocomplete="email" placeholder="you@example.com"></label>' +
         '<label class="field"><span>Phone number</span><input id="f-phone" type="tel" autocomplete="tel" placeholder="0813 000 0000"></label>' +
+        '<label class="field"><span>Password (6 or more characters)</span><input id="f-pw" type="password" autocomplete="new-password"></label>' +
         '<label class="field"><span>Referral code (if a friend invited you)</span><input id="f-ref" value="' + esc(refParam) + '" autocapitalize="off"></label>' +
-        msg + '<button class="btn pink" data-act="send">Send my code</button></div>'
-      : '<div class="card"><h2 class="ctitle">Enter your code</h2><p>We sent a code by SMS to <b>' + esc(auth.phone) + '</b>.</p>' +
-        '<label class="field"><span>6-digit code</span><input id="f-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>' + msg +
-        '<div class="actions"><button class="btn pink" data-act="verify">Confirm</button><button class="btn outline" data-act="back">Use another number</button></div></div>';
-    body = '<div class="twocol">' + form + '<div class="card gold"><h2 class="ctitle">Why join?</h2><ul class="plain"><li>Earn 10% food credit when friends order.</li><li>Get a free treat after 3 orders in a week.</li><li>Pick an avatar and get meal plans for your goals.</li><li>Order for loved ones and rate your meals.</li></ul></div></div>';
+        msg + '<div class="actions"><button class="btn pink" data-act="signup">Create account</button><button class="btn outline" data-act="mode" data-m="login">I have an account</button></div></div>'
+      : '<div class="card"><h2 class="ctitle">Log in</h2>' +
+        '<label class="field"><span>Email</span><input id="f-email" type="email" autocomplete="email"></label>' +
+        '<label class="field"><span>Password</span><input id="f-pw" type="password" autocomplete="current-password"></label>' + msg +
+        '<div class="actions"><button class="btn pink" data-act="login">Log in</button><button class="btn outline" data-act="mode" data-m="signup">Create account</button></div></div>';
+    body = '<div class="twocol">' + form + '<div class="card gold"><h2 class="ctitle">Why join?</h2><ul class="plain"><li>Earn 10% food credit when friends order.</li><li>Get a free treat after 3 orders in a week.</li><li>Pick an avatar and get meal plans for your goals.</li><li>Rate your meals and save your details.</li></ul></div></div>';
   } else {
     const name = (profile && profile.name) || '';
-    body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me" style="margin-top:14px"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">+' + esc((user.phone || '').replace('+', '')) + '</div></div></div>' +
+    const phone = (profile && profile.phone) || (user.user_metadata && user.user_metadata.phone) || '';
+    body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me" style="margin-top:14px"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">' + esc(user.email || '') + '</div><div class="note">' + esc(phone) + '</div></div></div>' +
       '<p class="note" style="margin-top:16px">Pick an avatar</p><div class="avs">' + AVATARS.map((a) => '<button class="av' + (profile && profile.avatar === a ? ' on' : '') + '" data-av="' + a + '" aria-label="Choose avatar ' + a + '">' + a + '</button>').join('') + '</div>' +
       '<label class="field"><span>Your name</span><input id="f-myname" value="' + esc(name) + '"></label>' +
       (auth.msg ? '<p class="msg' + (auth.bad ? ' bad' : ' good') + '">' + esc(auth.msg) + '</p>' : '') +
@@ -576,21 +543,21 @@ function renderHow() {
   $('main').innerHTML = pagehead('Simple from start to finish', 'How it works', 'Ordering, signing up and earning bonuses at Swieetz Foods.') + inner('<div class="grid">' +
     '<div class="card"><h2 class="ctitle">Ordering</h2><ol class="steps">' +
     '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 12 noon to 10pm.</li>' +
-    '<li><b>Build your plate.</b> A soup plate is ₦2,500 (₦3,000 for vegetable soup) with any soup, two meats and two swallows, Eba or Akpu (Fufu). Swap the meats for fried fish or dried catfish, and add extra swallows or proteins. Banga rice is ₦2,500 with two meats, and Abacha is ₦3,500 with a rounded fish.</li>' +
+    '<li><b>Build your soup plate.</b> A soup plate is ₦2,500 (vegetable soup ₦3,000) and comes with two meats and two swallows, Eba or Akpu (Fufu). You can swap the two meats for fried fish or dried catfish, and add extra swallows or proteins.</li>' +
     '<li><b>Delivery or pickup.</b> Delivery costs ₦1,200 in Ugbomro and Iteregbi, ₦1,500 in Okuokoko and UTI, and ₦2,000 in Otokutu, DSc roundabout, PTI, Osubi and Alegbo. Pickup has no delivery fee: collect from our kitchen in Ugbomro, Warri.</li>' +
     '<li><b>Takeaway packs.</b> Each plate of food comes in a takeaway pack for ₦300, added for you automatically. Snacks and drinks do not need one.</li>' +
-    '<li><b>Pay online.</b> You get a message at each stage: being prepared, on the way and delivered.</li>' +
-    '<li><b>Follow your rider.</b> See where your rider is on the map until the food reaches you.</li>' +
+    '<li><b>Send your order.</b> Send it to us on WhatsApp from the checkout page. Online payment is coming soon.</li>' +
+    '<li><b>We call you.</b> We call the phone number on your account when your rider is on the way.</li>' +
     '<li><b>Rate your order.</b> Once your food is delivered, leave stars and a short comment. Reviews show your first name only.</li></ol></div>' +
-    '<div class="card gold"><h2 class="ctitle">Signing up</h2><ol class="steps"><li>Open the Account page and enter your phone number.</li><li>Type in the code we send by SMS. One account per phone number.</li><li>Add your name and pick an avatar.</li><li>Invited by a friend? Open their link or type their referral code so they earn from your orders.</li></ol></div>' +
+    '<div class="card gold"><h2 class="ctitle">Signing up</h2><ol class="steps"><li>Open the Account page and enter your name, email, phone number and a password.</li><li>Confirm your email if we ask you to.</li><li>Pick an avatar. One account per phone number.</li><li>Invited by a friend? Open their link or type their referral code so they earn from your orders.</li></ol></div>' +
     '<div class="card"><h2 class="ctitle">Bonuses</h2><ul class="plain">' +
     '<li><b>Refer and earn.</b> Share your personal link. You get 10% of the food value of every order your referrals place, for as long as they keep ordering.</li>' +
     '<li><b>Food credit.</b> Your earnings are food credit, not cash. Once you reach ₦3,000 you can use it to pay for a meal.</li>' +
     '<li><b>Weekly treat.</b> Place any 3 orders in a week, however far apart, and choose a free hotdog with a chilled Sprite, or two meat pies.</li>' +
     '<li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your weekly treat.</li>' +
     '<li>You cannot refer yourself.</li></ul></div>' +
-    '<div class="card gold"><h2 class="ctitle">Is it safe?</h2><ul class="plain"><li>Payments go through a trusted payment partner. We never store your card details.</li><li>Your orders, credit and account changes are recorded, so any problem can be checked.</li></ul></div>' +
-    '<div class="card"><h2 class="ctitle">Need help?</h2><p>Call or message us on WhatsApp: <a href="https://wa.me/2348135385076" style="font-weight:700">08135385076</a>. We are in Ugbomro, Warri.</p><p><i>' + PHRASE + '.</i></p></div></div>');
+    '<div class="card gold"><h2 class="ctitle">Is it safe?</h2><ul class="plain"><li>We never store your card details.</li><li>Your orders, credit and account changes are recorded, so any problem can be checked.</li></ul></div>' +
+    '<div class="card"><h2 class="ctitle">Need help?</h2><p>Call or message us on WhatsApp: <a href="https://wa.me/' + WHATSAPP + '" style="font-weight:700">08135385076</a>. We are in Ugbomro, Warri.</p><p><i>' + PHRASE + '.</i></p></div></div>');
 }
 
 async function renderReviews() {
@@ -613,31 +580,22 @@ function rerender() {
   const y = window.scrollY;
   RENDER[PAGE]();
   updateHeader();
+  renderSheet();
   window.scrollTo(0, y);
 }
 
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && builder) { builder = null; renderSheet(); } });
+window.addEventListener('hashchange', () => { if (PAGE === 'menu') { menuFilter = readHash(); rerender(); } });
 
 document.addEventListener('change', (e) => {
   if (e.target.id === 'f-zone') { zoneId = e.target.value || null; ls.set('swz_zone', zoneId || ''); rerender(); }
+  if (e.target.id === 'f-addr') { ls.set('swz_addr', e.target.value.trim()); rerender(); }
 });
 
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest ? (e.target.closest('[data-id],[data-filter],[data-ful],[data-goal],[data-pc],[data-av],[data-act],[data-build],[data-bclose],[data-bsoup],[data-bprot],[data-bsw],[data-bx],[data-bdr],[data-badd],[data-pl]') || e.target) : e.target;
+  const t = e.target.closest ? (e.target.closest('[data-id],[data-filter],[data-ful],[data-goal],[data-pc],[data-av],[data-act]') || e.target) : e.target;
   const g = (k) => t.getAttribute && t.getAttribute(k);
-  if (g('data-build')) { openBuilder(g('data-build')); return; }
-  if (g('data-bclose')) { builder = null; renderSheet(); return; }
-  if (builder) {
-    if (g('data-bsoup')) { builder.soupId = +g('data-bsoup'); renderSheet(); return; }
-    if (g('data-bprot')) { builder.protein = g('data-bprot'); renderSheet(); return; }
-    if (g('data-bsw') != null) { builder.sw[+g('data-bsw')] = g('data-bv'); renderSheet(); return; }
-    if (g('data-bx')) { adj(builder.extras, g('data-bx'), +g('data-d')); renderSheet(); return; }
-    if (g('data-bdr')) { adj(builder.drinks, g('data-bdr'), +g('data-d')); renderSheet(); return; }
-    if (g('data-badd')) { addBuilt(); return; }
-  }
-  if (g('data-pl')) { changePlate(g('data-pl'), +g('data-d')); return; }
   if (g('data-id')) { change(g('data-id'), +g('data-d')); return; }
-  if (g('data-filter')) { menuFilter = g('data-filter'); history.replaceState(null, '', menuFilter === 'All' ? 'menu.html' : 'menu.html#' + menuFilter.toLowerCase()); rerender(); return; }
+  if (g('data-filter')) { menuFilter = g('data-filter'); history.replaceState(null, '', menuFilter === 'All' ? 'menu.html#all' : 'menu.html#' + menuFilter.toLowerCase()); rerender(); return; }
   if (g('data-ful')) { fulfil = g('data-ful'); ls.set('swz_ful', fulfil); rerender(); return; }
   if (g('data-goal')) { goal = g('data-goal'); ls.set('swz_goal', goal); rerender(); return; }
   if (g('data-pc') != null) { addMany(planCache[+g('data-pc')]); return; }
@@ -649,23 +607,28 @@ document.addEventListener('click', async (e) => {
   }
   const act = g('data-act');
   if (!act) return;
-  if (act === 'send') {
-    const name = $('f-name').value.trim(), ref = $('f-ref').value.trim();
-    const phone = normPhone($('f-phone').value);
-    if (!/^\+\d{10,15}$/.test(phone)) { auth.msg = 'Enter a valid phone number.'; auth.bad = true; rerender(); return; }
+  if (act === 'mode') { auth = { mode: g('data-m'), msg: '', bad: false }; rerender(); }
+  if (act === 'signup') {
+    const name = $('f-name').value.trim(), email = $('f-email').value.trim(), phone = normPhone($('f-phone').value), pw = $('f-pw').value, ref = $('f-ref').value.trim();
+    const bad = (m) => { auth.msg = m; auth.bad = true; rerender(); };
+    if (!name) return bad('Enter your name.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Enter a valid email address.');
+    if (!/^\+234\d{10}$/.test(phone)) return bad('Enter a valid Nigerian phone number, for example 0813 000 0000.');
+    if (pw.length < 6) return bad('Your password needs at least 6 characters.');
     t.disabled = true;
-    const r = await db.auth.signInWithOtp({ phone, options: { data: { name, referral_code: ref } } });
-    if (r.error) { auth.msg = friendly(r.error.message); auth.bad = true; } else { auth = { step: 2, phone, msg: '', bad: false }; }
+    const r = await db.auth.signUp({ email, password: pw, options: { data: { name, phone, referral_code: ref }, emailRedirectTo: location.origin + '/account.html' } });
+    if (r.error) { auth.msg = r.error.message; auth.bad = true; }
+    else if (r.data && r.data.session) { auth = { mode: 'login', msg: '', bad: false }; await refreshUser(); }
+    else { auth = { mode: 'login', msg: 'Account created. Check your email to confirm it, then log in.', bad: false }; }
     rerender();
   }
-  if (act === 'verify') {
-    const token = $('f-code').value.trim();
+  if (act === 'login') {
+    const email = $('f-email').value.trim(), pw = $('f-pw').value;
     t.disabled = true;
-    const r = await db.auth.verifyOtp({ phone: auth.phone, token, type: 'sms' });
-    if (r.error) { auth.msg = friendly(r.error.message); auth.bad = true; rerender(); }
-    else { auth = { step: 1, phone: '', msg: '', bad: false }; await refreshUser(); rerender(); }
+    const r = await db.auth.signInWithPassword({ email, password: pw });
+    if (r.error) { auth.msg = r.error.message; auth.bad = true; rerender(); }
+    else { auth = { mode: 'login', msg: '', bad: false }; await refreshUser(); rerender(); }
   }
-  if (act === 'back') { auth = { step: 1, phone: '', msg: '', bad: false }; rerender(); }
   if (act === 'savename') {
     const name = $('f-myname').value.trim();
     const r = await db.from('profiles').update({ name }).eq('id', user.id);
@@ -673,7 +636,7 @@ document.addEventListener('click', async (e) => {
     auth.msg = r.error ? r.error.message : 'Saved.'; auth.bad = !!r.error;
     rerender();
   }
-  if (act === 'logout') { await db.auth.signOut(); auth = { step: 1, phone: '', msg: '', bad: false }; }
+  if (act === 'logout') { await db.auth.signOut(); auth = { mode: 'login', msg: '', bad: false }; }
   if (act === 'copy') {
     try { await navigator.clipboard.writeText(g('data-link')); t.textContent = 'Copied'; } catch (err) { t.textContent = 'Press and hold the link to copy'; }
   }
@@ -693,6 +656,7 @@ async function boot() {
   if (res.error || !res.data) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">Could not load the menu: ' + esc(res.error ? res.error.message : 'no data came back') + '</div>'; return; }
   if (!res.data.length) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">The menu is empty. Run the menu SQL in Supabase.</div>'; return; }
   items = res.data;
+  prepareItems();
   try { const zr = await db.from('delivery_zones').select('id, name, fee').order('fee').order('name'); zones = zr.data || []; } catch (e) {}
   sanitizeCart();
   rerender();
