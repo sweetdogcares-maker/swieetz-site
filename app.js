@@ -4,7 +4,9 @@
 const SUPABASE_URL = 'https://azocqswacwvhwpayntka.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_KBo8Y8O25FQTdMcNxfCBoA_61_y0XT9';
 const WHATSAPP = '2348135385076';
-const PAGE = document.body.getAttribute('data-page') || 'home';
+const SLUGS = { '': 'home', index: 'home', menu: 'menu', plan: 'plan', wallet: 'wallet', refer: 'refer', account: 'account', 'how-it-works': 'how', how: 'how', reviews: 'reviews', checkout: 'checkout' };
+const SEG = location.pathname.split('/').pop().replace(/\.html$/, '').toLowerCase();
+const PAGE = SLUGS[SEG] || document.body.getAttribute('data-page') || 'home';
 const $ = (id) => document.getElementById(id);
 
 let db = null;
@@ -28,6 +30,7 @@ const SEC_ORDER = {
   Snacks: ['Shawarma', 'Small Chops', 'Pies & Fruit', 'Parfaits'],
   Drinks: ['Drinks']
 };
+const FALLBACK_ZONES = [['Ugbomro', 1200], ['Iteregbi', 1200], ['Okuokoko', 1500], ['UTI', 1500], ['Otokutu', 2000], ['DSc roundabout', 2000], ['PTI', 2000], ['Osubi', 2000], ['Alegbo', 2000]].map(([name, fee], n) => ({ id: 'f' + n, name, fee }));
 const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 7pm to 10pm.' };
 const AVATARS = ['🍗', '🍲', '🍛', '🌶️', '🥤', '🍰', '🧁', '🍔'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -88,7 +91,7 @@ let zoneId = ls.get('swz_zone', '') || null;
 let fulfil = ls.get('swz_ful', 'delivery');
 let goal = ls.get('swz_goal', 'balanced');
 let flash = '', planCache = [], auth = { mode: 'signup', msg: '', bad: false };
-let bld = null, sheet = '';
+let bld = null, sheet = '', homeReviews = [];
 const readHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return GROUPS.find((g) => g.toLowerCase() === h) || 'All'; };
 let menuFilter = readHash();
 const urlRef = (new URLSearchParams(location.search).get('ref') || '').trim();
@@ -269,6 +272,11 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- home ---------- */
+const reviewsHtml = () => !homeReviews.length ? '' :
+  '<section class="sec alt"><div class="wrapx"><div class="sh"><p class="eyebrow">Reviews</p><h2>What our customers say</h2></div><div class="tiles">' +
+  homeReviews.map((r) => '<div class="tile"><span class="stars" style="margin:0">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</span><p style="margin-top:10px">' + esc(r.comment) + '</p><b>' + esc(r.first_name) + '</b></div>').join('') +
+  '</div><p style="margin-top:24px"><a class="btn outline" href="reviews.html">Read all reviews</a></p></div></section>';
+
 function renderHome() {
   const open = isShopOpen();
   const now = nowLagos();
@@ -298,11 +306,11 @@ function renderHome() {
     (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
         const o = isOpen(i, now), blocked = (i.needs_soup && countIn('Soups') === 0) || (i.addon && !hasMain());
-        return '<div class="pick"><div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
+        return '<div class="pick">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '') + '<div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
           '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><div class="qty">' + qtyControls(i, cart[i.id] || 0, !o || blocked ? ' disabled' : '') + '</div></div></div>';
       }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' : '') +
 
-    '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
+    reviewsHtml() + '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
     '<div class="rcard"><h3>Refer and earn 10%</h3><p>Share your link and earn 10% of the food value of every order your friends place, for as long as they keep ordering.</p><a class="btn gold" href="refer.html">Get my link</a></div>' +
     '<div class="rcard"><h3>Your weekly treat</h3><p>Place any 3 orders in a week and enjoy a free hotdog with a chilled Sprite, or two meat pies.</p><a class="btn ghost" href="wallet.html">See my progress</a></div></div></div></section>' +
 
@@ -311,19 +319,21 @@ function renderHome() {
 }
 
 /* ---------- menu ---------- */
+const lrow = (i, btn) => '<div class="item"><div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' + (i.description ? '<div class="desc">' + esc(i.description) + '</div>' : '') + (btn ? '<div class="sub"><div class="qty">' + btn + '</div></div>' : '') + '</div>';
 function groupHtml(g) {
   const secs = new Map();
   items.filter((i) => i.grp === g).forEach((i) => { const s = i.section || 'Other'; if (!secs.has(s)) secs.set(s, []); secs.get(s).push(i); });
   const order = SEC_ORDER[g] || [];
   const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   let h = '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
-  if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup, two meats and two swallows (Eba or Akpu). Vegetable soup is ' + naira(PLATE.base + PLATE.meats + PLATE.veg) + '. Tap a soup to build your plate.</p><div class="plates">' +
-    (secs.get('Soups') || []).map((s) => '<button class="plate" data-b="open" data-k="soup" data-n="' + esc(s.name) + '"><b>' + esc(s.name) + '</b><small>' + naira(s.price) + '</small></button>').join('') + '</div></div>';
+  if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup, two meats and two swallows (Eba or Akpu). Vegetable soup is ' + naira(PLATE.base + PLATE.meats + PLATE.veg) + '. Tap Build plate to choose yours.</p>' +
+    (secs.get('Soups') || []).map((x) => lrow(x, '<button class="add" data-b="open" data-k="soup" data-n="' + esc(x.name) + '">Build plate</button>')).join('') + '</div>';
   keys.forEach((k) => {
-    if (g === 'Native' && ['Soups', 'Plate Add-ons'].includes(k)) return;
+    if (g === 'Native' && k === 'Soups') return;
+    if (g === 'Native' && k === 'Plate Add-ons') { h += '<div class="card"><h3 class="ctitle">Plate add-ons</h3><p class="hint">Add these when you build a soup or Banga rice plate.</p>' + secs.get(k).map((x) => lrow(x, '')).join('') + '</div>'; return; }
     let rows = secs.get(k), extra = '';
     const bg = g === 'Native' && k === 'Rice & Abacha' ? rows.find((i) => /banga rice/i.test(i.name)) : null;
-    if (bg) { rows = rows.filter((i) => i !== bg); extra = '<button class="plate wide" data-b="open" data-k="banga" data-n="' + esc(bg.name) + '"><b>Banga Rice plate</b><small>' + naira(PLATE.base + PLATE.meats) + ' · rice and two meats</small></button>'; }
+    if (bg) { rows = rows.filter((i) => i !== bg); extra = lrow(bg, '<button class="add" data-b="open" data-k="banga" data-n="' + esc(bg.name) + '">Build plate</button>'); }
     const hint = g === 'Continental' && k === 'Add-ons' ? 'Beans ' + naira(PLATE.beans) + ' per portion · Moimoi ₦400 each · Egg ' + naira(PLATE.egg) + ' · Fried fish ₦2,000' : HINTS[k];
     h += '<div class="card' + (g === 'Drinks' || g === 'Snacks' ? ' gold' : '') + '"><h3 class="ctitle">' + esc(k) + '</h3>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + extra + rows.map(itemRow).join('') + '</div>';
   });
@@ -462,6 +472,11 @@ async function refreshUser() {
       const u = await db.from('profiles').update({ phone: mp }).eq('id', user.id);
       if (!u.error) profile.phone = mp;
     }
+    if (profile && !profile.referral_code) {
+      const code = 'SWZ' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      const u2 = await db.from('profiles').update({ referral_code: code }).eq('id', user.id);
+      if (!u2.error) profile.referral_code = code;
+    }
   }
 }
 
@@ -486,12 +501,16 @@ function renderAccount() {
   } else {
     const name = (profile && profile.name) || '';
     const phone = (profile && profile.phone) || (user.user_metadata && user.user_metadata.phone) || '';
+    const rcode = profile && profile.referral_code, rlink = rcode ? location.origin + '/?ref=' + rcode : '';
+    const refCard = '<div class="card gold"><h2 class="ctitle">Your referral link</h2>' + (rcode
+      ? '<p class="note" style="margin-top:12px">Your code: <b>' + esc(rcode) + '</b>. Earn 10% food credit on every order your friends place.</p><div class="linkbox">' + esc(rlink) + '</div><div class="actions"><button class="btn pink" data-act="copy" data-link="' + esc(rlink) + '">Copy link</button><button class="btn outline" data-act="share" data-link="' + esc(rlink) + '">Share on WhatsApp</button></div>'
+      : '<p>Your referral code is being set up. Refresh the page in a moment.</p>') + '</div>';
     body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me" style="margin-top:14px"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">' + esc(user.email || '') + '</div><div class="note">' + esc(phone) + '</div></div></div>' +
       '<p class="note" style="margin-top:16px">Pick an avatar</p><div class="avs">' + AVATARS.map((a) => '<button class="av' + (profile && profile.avatar === a ? ' on' : '') + '" data-av="' + a + '" aria-label="Choose avatar ' + a + '">' + a + '</button>').join('') + '</div>' +
       '<label class="field"><span>Your name</span><input id="f-myname" value="' + esc(name) + '"></label>' +
       (auth.msg ? '<p class="msg' + (auth.bad ? ' bad' : ' good') + '">' + esc(auth.msg) + '</p>' : '') +
       '<div class="actions"><button class="btn pink" data-act="savename">Save name</button><button class="btn outline" data-act="logout">Log out</button></div></div>' +
-      '<div class="card gold"><h2 class="ctitle">Quick links</h2><div class="actions"><a class="btn outline" href="wallet.html">My wallet</a><a class="btn outline" href="refer.html">Refer friends</a><a class="btn outline" href="plan.html">Meal plan</a></div></div></div>';
+      refCard + '<div class="card"><h2 class="ctitle">Quick links</h2><div class="actions"><a class="btn outline" href="wallet.html">My wallet</a><a class="btn outline" href="refer.html">Refer friends</a><a class="btn outline" href="plan.html">Meal plan</a></div></div></div>';
   }
   $('main').innerHTML = pagehead('Your Swieetz profile', 'Account', '') + inner(body);
 }
@@ -657,8 +676,15 @@ async function boot() {
   if (!res.data.length) { main.innerHTML = '<div class="wrapx" style="padding:60px 20px">The menu is empty. Run the menu SQL in Supabase.</div>'; return; }
   items = res.data;
   prepareItems();
-  try { const zr = await db.from('delivery_zones').select('id, name, fee').order('fee').order('name'); zones = zr.data || []; } catch (e) {}
+  zones = FALLBACK_ZONES;
+  try { const zr = await db.from('delivery_zones').select('id, name, fee').order('fee').order('name'); if (zr.data && zr.data.length) zones = zr.data; } catch (e) {}
   sanitizeCart();
+  if (PAGE === 'home') {
+    try {
+      const rv = await db.from('public_reviews').select('first_name, rating, comment').order('created_at', { ascending: false }).limit(12);
+      homeReviews = (rv.data || []).filter((r) => r.comment).slice(0, 3);
+    } catch (e) {}
+  }
   rerender();
   try {
     const r = await fetch('/.netlify/functions/weather');
