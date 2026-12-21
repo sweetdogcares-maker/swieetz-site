@@ -214,6 +214,12 @@ input:focus,select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 
 .pimg{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:6px;background:var(--cream2)}
 .tile b{display:block;margin-top:6px;color:var(--plum)}
 
+/* item links */
+a.mrow{text-decoration:none;color:inherit}
+a.mrow:hover b{color:var(--rose)}
+a.pick{transition:transform .2s,border-color .2s}
+a.pick:hover{transform:translateY(-3px);border-color:var(--gold)}
+
 /* soup plates and the plate builder */
 .plates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .plate{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--plum);background:var(--paper);color:var(--plum);border-radius:14px;padding:12px 14px;font:600 15px 'Manrope',sans-serif;cursor:pointer;transition:background .15s,color .15s}
