@@ -1,13 +1,18 @@
 exports.handler = async () => {
+  const key = process.env.OPENWEATHER_KEY;
+  if (!key) return { statusCode: 500, body: JSON.stringify({ error: 'missing key' }) };
   try {
-    const key = process.env.OPENWEATHER_API_KEY;
-    const r = await fetch('https://api.openweathermap.org/data/2.5/weather?lat=5.5167&lon=5.75&units=metric&appid=' + key);
+    const r = await fetch('https://api.openweathermap.org/data/2.5/weather?q=Warri,NG&units=metric&appid=' + key);
+    if (!r.ok) return { statusCode: 502, body: JSON.stringify({ error: 'weather unavailable' }) };
     const d = await r.json();
     const temp = Math.round(d.main.temp);
-    const rainy = ['Rain', 'Drizzle', 'Thunderstorm'].includes(d.weather[0].main);
-    const mode = rainy || temp <= 26 ? 'cold' : temp >= 29 ? 'hot' : 'mild';
-    return { statusCode: 200, headers: { 'Cache-Control': 'public, max-age=1800' }, body: JSON.stringify({ temp, mode }) };
+    const mode = temp >= 31 ? 'hot' : temp <= 25 ? 'cold' : 'mild';
+    return {
+      statusCode: 200,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' },
+      body: JSON.stringify({ temp, mode })
+    };
   } catch (e) {
-    return { statusCode: 500, body: '{}' };
+    return { statusCode: 500, body: JSON.stringify({ error: 'failed' }) };
   }
 };
