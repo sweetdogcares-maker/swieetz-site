@@ -107,7 +107,14 @@ const saveCart = () => ls.set('swz_cart', JSON.stringify(cart));
 const savePlates = () => ls.set('swz_plates', JSON.stringify(plates));
 if (ls.get('swz_ver', '') !== '3') { plates = []; cart = {}; ls.set('swz_ver', '3'); savePlates(); saveCart(); }
 const countIn = (s) => Object.entries(cart).filter(([id]) => byId(id) && byId(id).section === s).reduce((a, [, q]) => a + q, 0);
-const isOpen = (i, now) => now >= hhmm(i.available_from) && now < hhmm(i.available_to);
+const isOpen = (i, now) => { const t = isShopOpen() ? now : '12:00'; return t >= hhmm(i.available_from) && t < hhmm(i.available_to); };
+const laterDay = () => (nowLagos() < '12:00' ? 'today' : 'tomorrow');
+const availOk = () => '<span class="avail ok">' + (isShopOpen() ? 'Available now' : 'Order for later') + '</span>';
+const waLabel = () => (isShopOpen() ? 'Send order on WhatsApp' : 'Send order for later on WhatsApp');
+const noticeHtml = () => isShopOpen()
+  ? '<div class="notice open"><b>We are open</b><span>Taking orders until 10pm.</span></div>'
+  : '<div class="notice shut"><b>We are closed</b><span>We open at 12 noon. You can still order for later, and we will deliver from 12 noon ' + laterDay() + '.</span></div>';
+function updateNotice() { const n = $('notice'); if (n) n.innerHTML = noticeHtml(); }
 const hasMain = () => plates.length > 0 || Object.keys(cart).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink' && !m.needs_soup; });
 const needsPack = (i) => (i.grp === 'Native' || i.grp === 'Continental') && !i.addon && !i.needs_soup;
 const packCount = () => plates.reduce((a, p) => a + p.qty, 0) + Object.entries(cart).reduce((a, [id, q]) => a + (byId(id) && needsPack(byId(id)) ? q : 0), 0);
@@ -179,7 +186,7 @@ function shell() {
   $('app').innerHTML =
     '<header class="top"><div class="topin"><a class="logo" href="index.html" aria-label="Swieetz Foods home">' + LOGO + '<span class="wm">Swieetz<b>Foods</b></span></a>' +
     '<nav class="dnav" aria-label="Main">' + links + '</nav>' +
-    '<a class="cartpill" href="checkout.html" aria-label="Open your cart">' + ic('bag') + '<span id="cc" hidden>0</span><span id="ct">Cart</span></a></div></header>' +
+    '<a class="cartpill" href="checkout.html" aria-label="Open your cart">' + ic('bag') + '<span id="cc" hidden>0</span><span id="ct">Cart</span></a></div></header><div id="notice"></div>' +
     '<main id="main"></main>' +
     '<footer class="foot"><div class="wrapx"><div class="fgrid">' +
     '<div><h4>Swieetz Foods</h4><p>Good food, sweet moments.<br>Ugbomro, Warri, Delta State.</p></div>' +
@@ -188,6 +195,7 @@ function shell() {
     '<div><h4>Contact</h4><a href="https://wa.me/' + WHATSAPP + '">WhatsApp 08135385076</a><p>Open 12 noon to 10pm</p></div>' +
     '</div><p class="copyr">© ' + new Date().getFullYear() + ' Swieetz Foods. ' + PHRASE + '.</p></div></footer>' +
     '<nav class="bnav" aria-label="Main">' + bl + '</nav><div id="sheet"></div><div id="floatbar" class="floatbar"></div>';
+  updateNotice();
 }
 
 function updateHeader() {
@@ -231,7 +239,7 @@ function itemRow(i) {
   const pick = weather && weather.mode === i.season;
   const why = i.needs_soup ? 'Add a soup first' : 'Add a meal first';
   const avail = open
-    ? (blocked ? '<span class="avail">' + why + '</span>' : '<span class="avail ok">Available now</span>')
+    ? (blocked ? '<span class="avail">' + why + '</span>' : availOk())
     : '<span class="avail">' + (now < hhmm(i.available_from) ? 'Available from ' + fmt12(i.available_from) : 'Back tomorrow at ' + fmt12(i.available_from)) + '</span>';
   const unit = /rice|^beans$/i.test(i.name) ? '<span class="tagpick">per portion</span>' : /moimoi/i.test(i.name) ? '<span class="tagpick">each</span>' : '';
   const img = i.photo_url ? '<img class="thumb" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '';
@@ -318,7 +326,7 @@ function renderItem() {
     '<div class="card gold">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="">' : '') +
     '<div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
     (isPlate ? '<p class="hint">Includes two meats' + (soup ? ' and two swallows' : ' with your rice') + '. You choose your options next.</p>' : '') +
-    '<div class="sub">' + (open ? '<span class="avail ok">Available now</span>' : '<span class="avail">Available from ' + fmt12(i.available_from) + ' to ' + fmt12(i.available_to) + '</span>') + ctl + '</div></div>' +
+    '<div class="sub">' + (open ? availOk() : '<span class="avail">Available from ' + fmt12(i.available_from) + ' to ' + fmt12(i.available_to) + '</span>') + ctl + '</div></div>' +
     (list.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add-ons for this meal</h2>' + (hasMain() ? '' : '<p class="hint">Add your meal first, then pick add-ons.</p>') + list.map(arow).join('') + '</div>' : '') +
     (dr.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add a drink</h2>' + dr.map(arow).join('') + '</div>' : '') +
     '<div class="actions"><a class="btn gold" href="checkout.html">Go to checkout</a><a class="btn outline" href="menu.html#all">Back to the menu</a></div>');
@@ -337,7 +345,7 @@ function renderHome() {
   const favs = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', '250ml Exotic Parfait'].map(byName).filter(Boolean);
   $('main').innerHTML =
     '<section class="hero"><div class="wrapx herogrid"><div>' +
-    '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · opens 12 noon') + '</span>' +
+    '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · order for later') + '</span>' +
     '<p class="eyebrow">Ugbomro · Warri</p>' +
     '<h1>Good food,<br><em>sweet moments.</em></h1>' +
     '<p class="lead">Soup plates, Banga rice, grills, shawarma and chilled drinks, prepared fresh in Ugbomro and delivered across Warri.</p>' +
@@ -359,7 +367,7 @@ function renderHome() {
     (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
         const o = isOpen(i, now);
-        return '<a class="pick" href="item.html?id=' + i.id + '" style="text-decoration:none;color:inherit">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '') + '<div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? '<span class="avail ok">Available now</span>' : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
+        return '<a class="pick" href="item.html?id=' + i.id + '" style="text-decoration:none;color:inherit">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="" loading="lazy">' : '') + '<div class="pt"><span class="pi">' + ic(GICON[i.grp] || 'plate') + '</span>' + (o ? availOk() : '<span class="avail">From ' + fmt12(i.available_from) + '</span>') + '</div>' +
           '<h3>' + esc(i.name) + '</h3><div class="pb"><b>' + naira(i.price) + '</b><span class="btn outline sm">Order</span></div></a>';
       }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' : '') +
 
@@ -418,7 +426,7 @@ function waLink() {
   plates.forEach((p) => lines.push(p.qty + ' x ' + p.name + ' plate (' + plateDesc(p) + ') - ' + naira(plateUnit(p) * p.qty)));
   Object.keys(cart).forEach((id) => { const i = byId(id); if (i) lines.push(cart[id] + ' x ' + i.name + ' - ' + naira(i.price * cart[id])); });
   const who = (profile && profile.name) || '';
-  const msg = 'Hello Swieetz Foods, I would like to order:\n' + lines.join('\n') + (t.packs ? '\nTakeaway packs x ' + t.packs + ': ' + naira(t.packs * PACK) : '') +
+  const msg = 'Hello Swieetz Foods, I would like to order' + (isShopOpen() ? '' : ' for later (please deliver from 12 noon ' + laterDay() + ')') + ':\n' + lines.join('\n') + (t.packs ? '\nTakeaway packs x ' + t.packs + ': ' + naira(t.packs * PACK) : '') +
     '\n' + (t.delivery ? 'Delivery to ' + (t.zone ? t.zone.name : '') + ': ' + naira(t.fee) + '\nAddress: ' + ls.get('swz_addr', '') : 'Pickup from the kitchen') +
     '\nTotal: ' + naira(t.total) + (who ? '\nName: ' + who : '');
   return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
@@ -437,7 +445,7 @@ function renderCheckout() {
     const feeText = !t.delivery ? 'Free' : t.zone ? naira(t.fee) : 'Choose your area';
     const addr = ls.get('swz_addr', '');
     const ready = !t.delivery || (t.zone && addr.trim());
-    body = '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
+    body = (isShopOpen() ? '' : '<div class="wbanner">We are closed right now. Place your order for later and we will deliver from 12 noon ' + laterDay() + '.</div>') + '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
       (t.packs ? '<div class="line" style="padding-top:12px"><span class="nm">Takeaway ' + (t.packs === 1 ? 'pack' : 'packs') + ' × ' + t.packs + '</span><span class="dots"></span><span class="pr">' + naira(t.packs * PACK) + '</span></div>' : '') +
       '<div class="line"><span class="nm">Delivery fee' + (t.delivery && t.zone ? ' · ' + esc(t.zone.name) : '') + '</span><span class="dots"></span><span class="pr">' + feeText + '</span></div>' +
       '<div class="line total"><span class="nm">Total</span><span class="dots"></span><span class="pr">' + naira(t.total) + '</span></div></div>' +
@@ -448,7 +456,7 @@ function renderCheckout() {
             '<label class="field"><span>Street and landmark</span><input id="f-addr" value="' + esc(addr) + '" placeholder="e.g. 12 Ugbomro Road, near the market"></label><p class="note">The delivery fee depends on your area. We call the phone number on your account when your rider is on the way.</p>'
           : '<p class="msg bad">Delivery areas could not be loaded. Please refresh the page.</p>')
         : '<p class="note">Collect from our kitchen in Ugbomro, Warri.</p>') +
-      '<p style="margin-top:18px">' + (ready ? '<a class="btn pink" href="' + waLink() + '" target="_blank" rel="noopener">Send order on WhatsApp</a>' : '<button class="btn pink" disabled>Send order on WhatsApp</button>') + '</p>' +
+      '<p style="margin-top:18px">' + (ready ? '<a class="btn pink" href="' + waLink() + '" target="_blank" rel="noopener">' + waLabel() + '</a>' : '<button class="btn pink" disabled>' + waLabel() + '</button>') + '</p>' +
       (!ready ? '<p class="note">Choose your area and add your street to continue.</p>' : '') +
       '<p><button class="btn outline" disabled>Pay online (coming soon)</button></p></div></div>';
   }
@@ -494,7 +502,7 @@ function renderPlan() {
   if (banga && isOpen(banga, now)) tips.push('Banga rice is available until 4pm.');
   if (weather && weather.mode === 'cold') tips.push('It is cool in Warri today. A hot soup with swallow is a good choice.');
   if (weather && weather.mode === 'hot') tips.push('It is hot in Warri today. Add a chilled drink to your meal.');
-  if (!isShopOpen()) tips.push('We are closed right now. We take orders from 12 noon to 10pm.');
+  if (!isShopOpen()) tips.push('We are closed right now. Order now and we will deliver from 12 noon ' + laterDay() + '.');
   const sug = pickCombo(PLANS[goal][slot], today, true);
   let html = (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') +
     '<div class="goals">' + Object.keys(GOALS).map((k) => '<button class="fchip' + (k === goal ? ' on' : '') + '" data-goal="' + k + '">' + GOALS[k] + '</button>').join('') + '</div>' +
@@ -630,7 +638,7 @@ async function renderRefer() {
 function renderHow() {
   $('main').innerHTML = pagehead('Simple from start to finish', 'How it works', 'Ordering, signing up and earning bonuses at Swieetz Foods.') + inner('<div class="grid">' +
     '<div class="card"><h2 class="ctitle">Ordering</h2><ol class="steps">' +
-    '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 12 noon to 10pm.</li>' +
+    '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 12 noon to 10pm. Outside those hours you can still order for later, and we deliver from 12 noon.</li>' +
     '<li><b>Build your soup plate.</b> A soup plate is ₦2,500 (vegetable soup ₦3,000) and comes with two meats and two swallows, Eba or Akpu (Fufu). You can swap the two meats for fried fish or dried catfish, and add extra swallows or proteins.</li>' +
     '<li><b>Delivery or pickup.</b> Delivery costs ₦1,200 in Ugbomro and Iteregbi, ₦1,500 in Okuokoko and UTI, and ₦2,000 in Otokutu, DSc roundabout, PTI, Osubi and Alegbo. Pickup has no delivery fee: collect from our kitchen in Ugbomro, Warri.</li>' +
     '<li><b>Takeaway packs.</b> Each plate of food comes in a takeaway pack for ₦300, added for you automatically. Snacks and drinks do not need one.</li>' +
@@ -760,5 +768,7 @@ async function boot() {
     if (r.ok) { weather = await r.json(); if (['home', 'menu', 'plan'].includes(PAGE)) rerender(); }
   } catch (e) {}
 }
+let lastOpen = isShopOpen();
+setInterval(() => { const o = isShopOpen(); if (o !== lastOpen) { lastOpen = o; updateNotice(); if (items.length && !sheet) rerender(); } }, 30000);
 boot();
 })();
