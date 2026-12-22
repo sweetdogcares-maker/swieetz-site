@@ -14,10 +14,9 @@ try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e)
 
 const PHRASE = 'It’s more than just food, it’s a Swieetz experience';
 const PACK = 300;
-const PLATE = { base: 1500, meats: 1000, fish: 2000, catfish: 3500, veg: 500, swallow: 300, beans: 600, egg: 400 };
-const MODES = { meats: ['Two meats', PLATE.meats], fish: ['Fried fish', PLATE.fish], catfish: ['Dried catfish', PLATE.catfish] };
+const PLATE = { base: 1500, meats: 1000, fish: 2000, catfish: 3500, cowleg: 3500, veg: 500, swallow: 300, beans: 600, egg: 400 };
+const MODES = { meats: ['Two meats', PLATE.meats], fish: ['Fried fish', PLATE.fish], catfish: ['Dried catfish', PLATE.catfish], cowleg: ['Cow leg', PLATE.cowleg] };
 const SWS = ['2 Eba', '2 Akpu (Fufu)', '1 Eba + 1 Akpu'];
-const MEAT_CHOICES = ['Small Beef', 'Cow Leg'];
 const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000], [/^big beef$/i, 1200], [/^extra (eba|akpu)/i, 300]];
 const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods', item: 'Order · Swieetz Foods' };
 const NAV = [['home', 'index.html', 'Home', 'home'], ['menu', 'menu.html', 'Menu', 'menu'], ['plan', 'plan.html', 'Meal Plan', 'plan'], ['wallet', 'wallet.html', 'Wallet', 'wallet'], ['refer', 'refer.html', 'Refer', 'gift'], ['account', 'account.html', 'Account', 'user']];
@@ -47,7 +46,7 @@ const PLANS = {
     D: [['P|Vegetable Soup|fish'], ['Goat Meat Pepper Soup'], ['Small Chicken Salad'], ['Small Grilled Chicken', 'Beans'], ['P|White Melon Soup|fish'], ['Medium Chicken Salad', 'Fruit Salad'], ['Small Grilled Chicken', 'Fruit Salad']]
   },
   gain: {
-    L: [['Big Grilled Chicken Lap, Chips & Salad'], ['P|Egusi Soup|meats'], ['Jollof Rice', 'Medium Grilled Chicken Lap', 'Big Beef'], ['P|Ogbono Soup|catfish'], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
+    L: [['Big Grilled Chicken Lap, Chips & Salad'], ['P|Egusi Soup|cowleg'], ['Jollof Rice', 'Medium Grilled Chicken Lap', 'Big Beef'], ['P|Ogbono Soup|catfish'], ['Native Rice', 'Beans', 'Medium Grilled Turkey'], ['Big Grilled Turkey, Chips & Salad'], ['Fried Rice', 'Medium Grilled Turkey', 'Beans']],
     D: [['Goat Meat Pepper Soup'], ['P|Egusi Soup|catfish'], ['Big Grilled Chicken Lap, Chips & Salad'], ['P|Banga Soup|catfish'], ['Large Gizzard Kebabs, Chips & Salad'], ['P|Owho Soup|meats'], ['Medium Grilled Turkey, Chips & Salad']]
   }
 };
@@ -251,12 +250,11 @@ function itemRow(i) {
 
 /* ---------- plate builder ---------- */
 const extraProt = () => items.filter((i) => i.grp === 'Native' && i.section === 'Plate Add-ons' && !/extra|beans|egg/i.test(i.name)).map((i) => ({ name: i.name, price: i.price }));
-const meatList = () => items.filter((i) => i.grp === 'Native' && i.section === 'Plate Add-ons' && MEAT_CHOICES.includes(i.name)).map((i) => i.name);
 const platePrice = (p) => PLATE.base + MODES[p.mode][1] + (/vegetable/i.test(p.name) ? PLATE.veg : 0);
 const plateExtra = (p) => p.ex.sw * PLATE.swallow + p.ex.beans * PLATE.beans + p.ex.egg * PLATE.egg + Object.entries(p.ex.prot).reduce((a, [n, q]) => a + q * ((extraProt().find((x) => x.name === n) || {}).price || 0), 0);
 const plateUnit = (p) => platePrice(p) + plateExtra(p);
-const plateDesc = (p) => [p.mode === 'meats' ? p.meats.join(' + ') : MODES[p.mode][0], p.kind === 'soup' ? SWS[p.sw] : '', p.ex.sw ? p.ex.sw + ' extra swallow' : '', p.ex.beans ? p.ex.beans + ' beans' : '', p.ex.egg ? p.ex.egg + ' egg' : ''].concat(Object.entries(p.ex.prot).map(([n, q]) => q + ' extra ' + n)).filter(Boolean).join(' · ');
-const canAdd = () => bld && (bld.mode !== 'meats' || bld.meats.length === 2) && (bld.kind !== 'soup' || bld.sw !== null);
+const plateDesc = (p) => [MODES[p.mode][0], p.kind === 'soup' ? SWS[p.sw] : '', p.ex.sw ? p.ex.sw + ' extra swallow' : '', p.ex.beans ? p.ex.beans + ' beans' : '', p.ex.egg ? p.ex.egg + ' egg' : ''].concat(Object.entries(p.ex.prot).map(([n, q]) => q + ' extra ' + n)).filter(Boolean).join(' · ');
+const canAdd = () => bld && (bld.kind !== 'soup' || bld.sw !== null);
 const plateRows = () => plates.map((p, k) => '<div class="item"><div class="line"><span class="nm">' + esc(p.name) + ' plate</span><span class="dots"></span><span class="pr">' + naira(plateUnit(p) * p.qty) + '</span></div><div class="desc">' + esc(plateDesc(p)) + '</div><div class="sub"><div class="qty"><button class="sq" data-b="pq" data-i="' + k + '" data-d="-1">−</button><span class="n">' + p.qty + '</span><button class="sq plus" data-b="pq" data-i="' + k + '" data-d="1">+</button></div></div></div>').join('');
 const xrow = (label, price, key, n) => '<div class="xrow' + (n ? ' on' : '') + '"><span>' + label + ' <small>' + naira(price) + '</small></span><div class="qty"><button class="sq" data-b="xq" data-x="' + esc(key) + '" data-d="-1">−</button><span class="n">' + n + '</span><button class="sq plus" data-b="xq" data-x="' + esc(key) + '" data-d="1">+</button></div></div>';
 const chip = (on, attrs, label) => '<button class="fchip' + (on ? ' on' : '') + '" ' + attrs + '>' + (on ? '✓ ' : '') + label + '</button>';
@@ -275,9 +273,8 @@ function renderSheet() {
       '<div class="sbar"><div><b>' + naira(cartTotal()) + '</b><div class="note">so far</div></div><a class="btn gold" href="checkout.html">Checkout</a></div><div class="actions"><button class="btn outline" data-b="close">Keep browsing</button></div>';
   } else if (bld) {
     const b = bld, soup = b.kind === 'soup';
-    h += '<h3>' + esc(b.name) + ' plate</h3><p class="note">' + (soup ? 'Includes two meats and two swallows.' : 'Includes rice (one portion) and two meats.') + '</p><h4>1. Choose your protein</h4><div class="goals">' +
+    h += '<h3>' + esc(b.name) + ' plate</h3><p class="note">' + (soup ? 'Choose one protein. Includes two swallows.' : 'Choose one protein. Includes one portion of rice.') + '</p><h4>1. Choose your protein</h4><div class="goals">' +
       Object.keys(MODES).map((m) => chip(b.mode === m, 'data-b="mode" data-m="' + m + '"', MODES[m][0] + ' · ' + naira(platePrice(Object.assign({}, b, { mode: m }))))).join('') + '</div>';
-    if (b.mode === 'meats') h += '<h4>Pick 2 meats (' + b.meats.length + '/2)</h4><div class="goals">' + meatList().map((n) => chip(b.meats.includes(n), 'data-b="meat" data-n="' + esc(n) + '"', esc(n))).join('') + '</div>';
     if (soup) h += '<h4>2. Choose your swallows</h4><div class="goals">' + SWS.map((s, i) => chip(b.sw === i, 'data-b="sw" data-i="' + i + '"', s)).join('') + '</div>';
     h += '<h4>' + (soup ? '3' : '2') + '. Add extras</h4>' + (soup ? xrow('Extra swallow', PLATE.swallow, 'sw', b.ex.sw) : xrow('Beans (per portion)', PLATE.beans, 'beans', b.ex.beans) + xrow('Egg', PLATE.egg, 'egg', b.ex.egg)) +
       extraProt().map((x) => xrow('Extra ' + esc(x.name), x.price, 'p:' + x.name, b.ex.prot[x.name] || 0)).join('') +
@@ -293,7 +290,6 @@ document.addEventListener('click', (e) => {
   if (a === 'open') { bld = { kind: g('data-k'), name: g('data-n'), mode: 'meats', meats: [], sw: null, ex: { sw: 0, beans: 0, egg: 0, prot: {} } }; sheet = 'build'; }
   else if (a === 'close') { sheet = ''; bld = null; }
   else if (a === 'mode') bld.mode = g('data-m');
-  else if (a === 'meat') { const n = g('data-n'), k = bld.meats.indexOf(n); if (k >= 0) bld.meats.splice(k, 1); else if (bld.meats.length < 2) bld.meats.push(n); }
   else if (a === 'sw') bld.sw = +g('data-i');
   else if (a === 'xq') { const x = g('data-x'), d = +g('data-d'); if (x.indexOf('p:') === 0) { const n = x.slice(2), q = Math.max(0, (bld.ex.prot[n] || 0) + d); if (q) bld.ex.prot[n] = q; else delete bld.ex.prot[n]; } else bld.ex[x] = Math.max(0, bld.ex[x] + d); }
   else if (a === 'add') { if (!canAdd()) return; plates.push(Object.assign({}, bld, { qty: 1, meats: bld.meats.slice(), ex: JSON.parse(JSON.stringify(bld.ex)) })); savePlates(); follow = { title: bld.name + ' plate', list: [] }; bld = null; sheet = 'follow'; updateHeader(); }
@@ -325,7 +321,7 @@ function renderItem() {
   $('main').innerHTML = pagehead(i.grp, esc(i.name), i.description ? esc(i.description) : '') + inner(
     '<div class="card gold">' + (i.photo_url ? '<img class="pimg" src="' + esc(i.photo_url) + '" alt="">' : '') +
     '<div class="line"><span class="nm">' + esc(i.name) + '</span><span class="dots"></span><span class="pr">' + naira(i.price) + '</span></div>' +
-    (isPlate ? '<p class="hint">Includes two meats' + (soup ? ' and two swallows' : ' with your rice') + '. You choose your options next.</p>' : '') +
+    (isPlate ? '<p class="hint">Choose your protein' + (soup ? ' and swallows' : '') + ' next.</p>' : '') +
     '<div class="sub">' + (open ? availOk() : '<span class="avail">Available from ' + fmt12(i.available_from) + ' to ' + fmt12(i.available_to) + '</span>') + ctl + '</div></div>' +
     (list.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add-ons for this meal</h2>' + (hasMain() ? '' : '<p class="hint">Add your meal first, then pick add-ons.</p>') + list.map(arow).join('') + '</div>' : '') +
     (dr.length ? '<div class="card" style="margin-top:20px"><h2 class="ctitle">Add a drink</h2>' + dr.map(arow).join('') + '</div>' : '') +
@@ -392,7 +388,7 @@ function groupHtml(g) {
   const order = SEC_ORDER[g] || [];
   const keys = [...secs.keys()].sort((a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   let h = '<section class="group" id="g-' + g.toLowerCase() + '"><h2 class="gtitle"><span class="gi">' + ic(GICON[g]) + '</span>' + g + '<small>' + GBLURB[g] + '</small></h2><div class="grid">';
-  if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup, two meats and two swallows (Eba or Akpu). Vegetable soup is ' + naira(PLATE.base + PLATE.meats + PLATE.veg) + '. Tap Build plate to choose yours.</p>' +
+  if (g === 'Native') h += '<div class="card gold"><h3 class="ctitle">Soup plates</h3><p class="hint">' + naira(PLATE.base + PLATE.meats) + ' a plate: any soup with two meats and two swallows (Eba or Akpu). Swap the meats for fried fish ' + naira(PLATE.base + PLATE.fish) + ', or dried catfish or cow leg ' + naira(PLATE.base + PLATE.catfish) + '. Vegetable soup is ' + naira(PLATE.veg) + ' more. Tap Build plate to choose yours.</p>' +
     (secs.get('Soups') || []).map((x) => lrow(x, buildBtn('soup', x.name))).join('') + '</div>';
   keys.forEach((k) => {
     if (g === 'Native' && k === 'Soups') return;
@@ -468,7 +464,7 @@ function platePart(tok, strict) {
   const [, nm, mode] = tok.split('|');
   const it = byName(nm);
   if (!it || (strict && !isOpen(it, nowLagos()))) return null;
-  const p = { plate: true, kind: /banga rice/i.test(nm) ? 'banga' : 'soup', name: nm, mode, meats: mode === 'meats' ? MEAT_CHOICES.slice() : [], sw: 0, ex: { sw: 0, beans: 0, egg: 0, prot: {} }, qty: 1, _it: it };
+  const p = { plate: true, kind: /banga rice/i.test(nm) ? 'banga' : 'soup', name: nm, mode, meats: [], sw: 0, ex: { sw: 0, beans: 0, egg: 0, prot: {} }, qty: 1, _it: it };
   p.price = platePrice(p);
   return p;
 }
@@ -639,7 +635,7 @@ function renderHow() {
   $('main').innerHTML = pagehead('Simple from start to finish', 'How it works', 'Ordering, signing up and earning bonuses at Swieetz Foods.') + inner('<div class="grid">' +
     '<div class="card"><h2 class="ctitle">Ordering</h2><ol class="steps">' +
     '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 12 noon to 10pm. Outside those hours you can still order for later, and we deliver from 12 noon.</li>' +
-    '<li><b>Build your soup plate.</b> A soup plate is ₦2,500 (vegetable soup ₦3,000) and comes with two meats and two swallows, Eba or Akpu (Fufu). You can swap the two meats for fried fish or dried catfish, and add extra swallows or proteins.</li>' +
+    '<li><b>Build your soup plate.</b> A soup plate is ₦2,500 (vegetable soup ₦3,000) and comes with two meats and two swallows, Eba or Akpu (Fufu). You can swap the meats for fried fish (₦3,500), or dried catfish or cow leg (₦5,000), and add extra swallows or proteins.</li>' +
     '<li><b>Delivery or pickup.</b> Delivery costs ₦1,200 in Ugbomro and Iteregbi, ₦1,500 in Okuokoko and UTI, and ₦2,000 in Otokutu, DSc roundabout, PTI, Osubi and Alegbo. Pickup has no delivery fee: collect from our kitchen in Ugbomro, Warri.</li>' +
     '<li><b>Takeaway packs.</b> Each plate of food comes in a takeaway pack for ₦300, added for you automatically. Snacks and drinks do not need one.</li>' +
     '<li><b>Send your order.</b> Send it to us on WhatsApp from the checkout page. Online payment is coming soon.</li>' +
