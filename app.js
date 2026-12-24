@@ -14,10 +14,11 @@ try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e)
 
 const PHRASE = 'It’s more than just food, it’s a Swieetz experience';
 const PACK = 300;
+const OPEN_AT = '10:00', CLOSE_AT = '21:00';
 const PLATE = { base: 1500, meats: 1000, fish: 2000, catfish: 3500, cowleg: 3500, veg: 500, swallow: 300, beans: 600, egg: 400 };
 const MODES = { meats: ['Two meats', PLATE.meats], fish: ['Fried fish', PLATE.fish], catfish: ['Dried catfish', PLATE.catfish], cowleg: ['Cow leg', PLATE.cowleg] };
 const SWS = ['2 Eba', '2 Akpu (Fufu)', '1 Eba + 1 Akpu'];
-const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000], [/^big beef$/i, 1200], [/^extra (eba|akpu)/i, 300]];
+const FIX = [[/^goat meat pepper soup$/i, 4000], [/abacha/i, 3500], [/^beans$/i, 600], [/^moimoi$/i, 400], [/^(boiled )?eggs?$/i, 400], [/^fried fish$/i, 2000], [/dried catfish/i, 3000], [/^big beef$/i, 1200], [/^extra (eba|akpu)/i, 300], [/^cow leg$/i, 3000]];
 const TITLES = { home: 'Swieetz Foods · Good food, sweet moments', menu: 'Menu · Swieetz Foods', plan: 'Meal Plan · Swieetz Foods', wallet: 'Wallet · Swieetz Foods', refer: 'Refer and earn · Swieetz Foods', account: 'Account · Swieetz Foods', how: 'How it works · Swieetz Foods', reviews: 'Reviews · Swieetz Foods', checkout: 'Checkout · Swieetz Foods', item: 'Order · Swieetz Foods' };
 const NAV = [['home', 'index.html', 'Home', 'home'], ['menu', 'menu.html', 'Menu', 'menu'], ['plan', 'plan.html', 'Meal Plan', 'plan'], ['wallet', 'wallet.html', 'Wallet', 'wallet'], ['refer', 'refer.html', 'Refer', 'gift'], ['account', 'account.html', 'Account', 'user']];
 const GROUPS = ['Native', 'Continental', 'Snacks', 'Desserts', 'Drinks'];
@@ -31,7 +32,7 @@ const SEC_ORDER = {
   Drinks: ['Drinks']
 };
 const FALLBACK_ZONES = [['Ugbomro', 1200], ['Iteregbi', 1200], ['Okuokoko', 1500], ['UTI', 1500], ['Otokutu', 2000], ['DSc roundabout', 2000], ['PTI', 2000], ['Osubi', 2000], ['Alegbo', 2000]].map(([name, fee], n) => ({ id: 'f' + n, name, fee }));
-const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 7pm to 10pm.', 'Add-ons': 'Proteins, moimoi, eggs and beans to go with your meal.', 'Rice Add-ons': 'Add these to your Native rice.', 'Parfaits': 'Pick your size.' };
+const HINTS = { 'Rice & Abacha': 'Rice is priced per portion. Abacha comes with rounded fish, no add-ons.', 'Rice & Pasta': 'Rice is priced per portion.', 'Pepper Soup': 'Served hot, 5pm to 9pm.', 'Add-ons': 'Proteins, moimoi, eggs and beans to go with your meal.', 'Rice Add-ons': 'Add these to your Native rice.', 'Parfaits': 'Pick your size.' };
 const AVATARS = ['🍗', '🍲', '🍛', '🌶️', '🥤', '🍰', '🧁', '🍔'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const GOALS = { balanced: 'Balanced', loss: 'Weight loss', gain: 'Muscle gain' };
@@ -76,7 +77,7 @@ const hhmm = (t) => t.slice(0, 5);
 const fmt12 = (t) => { const p = t.slice(0, 5).split(':').map(Number); return (p[0] % 12 || 12) + ':' + String(p[1]).padStart(2, '0') + ' ' + (p[0] >= 12 ? 'pm' : 'am'); };
 const nowLagos = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false });
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB');
-const isShopOpen = () => { const n = nowLagos(); return n >= '12:00' && n < '22:00'; };
+const isShopOpen = () => { const n = nowLagos(); return n >= OPEN_AT && n < CLOSE_AT; };
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -106,13 +107,13 @@ const saveCart = () => ls.set('swz_cart', JSON.stringify(cart));
 const savePlates = () => ls.set('swz_plates', JSON.stringify(plates));
 if (ls.get('swz_ver', '') !== '3') { plates = []; cart = {}; ls.set('swz_ver', '3'); savePlates(); saveCart(); }
 const countIn = (s) => Object.entries(cart).filter(([id]) => byId(id) && byId(id).section === s).reduce((a, [, q]) => a + q, 0);
-const isOpen = (i, now) => { const t = isShopOpen() ? now : '12:00'; return t >= hhmm(i.available_from) && t < hhmm(i.available_to); };
-const laterDay = () => (nowLagos() < '12:00' ? 'today' : 'tomorrow');
+const isOpen = (i, now) => { const t = isShopOpen() ? now : OPEN_AT; return t >= hhmm(i.available_from) && t < hhmm(i.available_to); };
+const laterDay = () => (nowLagos() < OPEN_AT ? 'today' : 'tomorrow');
 const availOk = () => '<span class="avail ok">' + (isShopOpen() ? 'Available now' : 'Order for later') + '</span>';
 const waLabel = () => (isShopOpen() ? 'Send order on WhatsApp' : 'Send order for later on WhatsApp');
 const noticeHtml = () => isShopOpen()
-  ? '<div class="notice open"><b>We are open</b><span>Taking orders until 10pm.</span></div>'
-  : '<div class="notice shut"><b>We are closed</b><span>We open at 12 noon. You can still order for later, and we will deliver from 12 noon ' + laterDay() + '.</span></div>';
+  ? '<div class="notice open"><b>We are open</b><span>Taking orders until 9pm.</span></div>'
+  : '<div class="notice shut"><b>We are closed</b><span>We open at 10am. You can still order for later, and we will deliver from 10am ' + laterDay() + '.</span></div>';
 function updateNotice() { const n = $('notice'); if (n) n.innerHTML = noticeHtml(); }
 const hasMain = () => plates.length > 0 || Object.keys(cart).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink' && !m.needs_soup; });
 const needsPack = (i) => (i.grp === 'Native' || i.grp === 'Continental') && !i.addon && !i.needs_soup;
@@ -161,10 +162,13 @@ function prepareItems() {
       if (/^beef$/i.test(i.name)) { i.name = 'Small Beef'; i.price = 600; }
       else if (/^fried fish$/i.test(i.name)) { i.name = 'Fried Fish (Big)'; i.price = 2000; }
     }
+    if (/^12:00/.test(i.available_from || '')) i.available_from = '10:00:00';
+    if (/^22:00/.test(i.available_to || '')) i.available_to = '21:00:00';
+    if (/^goat meat pepper soup$/i.test(i.name)) { i.available_from = '17:00:00'; i.available_to = '21:00:00'; }
     if (i.grp === 'Continental' && i.section === 'Add-ons') i.addon = true;
     if (i.grp === 'Native' && /banga rice/i.test(i.name)) i.available_to = '16:00:00';
   });
-  const add = (re, grp, o) => { if (!items.some((i) => i.grp === grp && i.section === o.section && re.test(i.name))) items.push(Object.assign({ id: 'v-' + grp.toLowerCase() + '-' + o.name.toLowerCase().replace(/\W+/g, '-'), grp, category: grp === 'Drinks' ? 'drink' : 'food', description: '', available_from: '12:00:00', available_to: '22:00:00', active: true, addon: false, needs_soup: false }, o)); };
+  const add = (re, grp, o) => { if (!items.some((i) => i.grp === grp && i.section === o.section && re.test(i.name))) items.push(Object.assign({ id: 'v-' + grp.toLowerCase() + '-' + o.name.toLowerCase().replace(/\W+/g, '-'), grp, category: grp === 'Drinks' ? 'drink' : 'food', description: '', available_from: '10:00:00', available_to: '21:00:00', active: true, addon: false, needs_soup: false }, o)); };
   add(/^beans$/i, 'Continental', { name: 'Beans', price: 600, section: 'Add-ons', addon: true, description: 'Per portion' });
   add(/moimoi/i, 'Continental', { name: 'Moimoi', price: 400, section: 'Add-ons', addon: true, description: 'Per piece' });
   add(/egg/i, 'Continental', { name: 'Boiled Egg', price: 400, section: 'Add-ons', addon: true });
@@ -191,7 +195,7 @@ function shell() {
     '<div><h4>Swieetz Foods</h4><p>Good food, sweet moments.<br>Ugbomro, Warri, Delta State.</p></div>' +
     '<div><h4>Explore</h4><a href="menu.html#all">Menu</a><a href="plan.html">Meal plan</a><a href="how-it-works.html">How it works</a><a href="reviews.html">Reviews</a></div>' +
     '<div><h4>Rewards</h4><a href="refer.html">Refer and earn</a><a href="wallet.html">Wallet</a><a href="account.html">Account</a></div>' +
-    '<div><h4>Contact</h4><a href="https://wa.me/' + WHATSAPP + '">WhatsApp 08135385076</a><p>Open 12 noon to 10pm</p></div>' +
+    '<div><h4>Contact</h4><a href="https://wa.me/' + WHATSAPP + '">WhatsApp 08135385076</a><p>Open 10am to 9pm</p></div>' +
     '</div><p class="copyr">© ' + new Date().getFullYear() + ' Swieetz Foods. ' + PHRASE + '.</p></div></footer>' +
     '<nav class="bnav" aria-label="Main">' + bl + '</nav><div id="sheet"></div><div id="floatbar" class="floatbar"></div>';
   updateNotice();
@@ -341,13 +345,13 @@ function renderHome() {
   const favs = ['Egusi Soup', 'Jollof Rice', 'Chicken Shawarma', '250ml Exotic Parfait'].map(byName).filter(Boolean);
   $('main').innerHTML =
     '<section class="hero"><div class="wrapx herogrid"><div>' +
-    '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 10pm' : 'Closed · order for later') + '</span>' +
+    '<span class="status' + (open ? '' : ' shut') + '"><i class="sdot"></i>' + (open ? 'Open now · until 9pm' : 'Closed · order for later') + '</span>' +
     '<p class="eyebrow">Ugbomro · Warri</p>' +
     '<h1>Good food,<br><em>sweet moments.</em></h1>' +
     '<p class="lead">Soup plates, Banga rice, grills, shawarma and chilled drinks, prepared fresh in Ugbomro and delivered across Warri.</p>' +
     '<div class="cta"><a class="btn gold" href="menu.html#all">Order now</a><a class="btn ghost" href="how-it-works.html">How it works</a></div>' +
     (weather ? '<p class="wline">' + weatherText() + '</p>' : '') +
-    '<ul class="facts"><li>' + ic('clock') + '12 noon to 10pm</li><li>' + ic('pin') + 'Delivery from ₦1,200</li><li>' + ic('bag') + 'Pickup available</li></ul></div>' +
+    '<ul class="facts"><li>' + ic('clock') + '10am to 9pm</li><li>' + ic('pin') + 'Delivery from ₦1,200</li><li>' + ic('bag') + 'Pickup available</li></ul></div>' +
     '<div><div class="mcard"><p class="mtag">Fresh from our kitchen</p><h2>Today at Swieetz</h2>' +
     preview.map((i) => '<a class="mrow" href="item.html?id=' + i.id + '"><span>' + esc(i.name) + '</span><i></i><b>' + naira(i.price) + '</b></a>').join('') +
     '<a class="mlink" href="menu.html#all">View the full menu →</a></div></div></div></section>' +
@@ -358,7 +362,7 @@ function renderHome() {
     '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">How it works</p><h2>From menu to doorstep in three steps</h2></div><div class="steps3">' +
     '<div class="st"><b>01</b><h3>Choose your meal</h3><p>Build a soup plate with two meats and two swallows, or pick grills, shawarma and drinks.</p></div>' +
     '<div class="st"><b>02</b><h3>Delivery or pickup</h3><p>We deliver across Ugbomro and nearby areas, or you can collect from our kitchen.</p></div>' +
-    '<div class="st"><b>03</b><h3>Earn as you eat</h3><p>Collect food credit when friends order and a free treat every week you order three times.</p></div></div></div></section>' +
+    '<div class="st"><b>03</b><h3>Earn as you eat</h3><p>Collect food credit when friends order and a free treat when you order 3 days in a row.</p></div></div></div></section>' +
 
     (favs.length ? '<section class="sec"><div class="wrapx"><div class="sh"><p class="eyebrow">Try these today</p><h2>Fresh from our kitchen</h2></div><div class="picks">' +
       favs.map((i) => {
@@ -368,8 +372,8 @@ function renderHome() {
       }).join('') + '</div><p style="margin-top:28px"><a class="btn outline" href="menu.html#all">See the full menu</a></p></div></section>' : '') +
 
     reviewsHtml() + '<section class="sec dark"><div class="wrapx"><div class="sh"><p class="eyebrow">Rewards</p><h2>Eat well. Earn more.</h2></div><div class="rewards">' +
-    '<div class="rcard"><h3>Refer and earn 10%</h3><p>Share your link and earn 10% of the food value of every order your friends place, for as long as they keep ordering.</p><a class="btn gold" href="refer.html">Get my link</a></div>' +
-    '<div class="rcard"><h3>Your weekly treat</h3><p>Place any 3 orders in a week and enjoy a free hotdog with a chilled Sprite, or two meat pies.</p><a class="btn ghost" href="wallet.html">See my progress</a></div></div></div></section>' +
+    '<div class="rcard"><h3>Refer and earn 5%</h3><p>Share your link and earn 5% of the food value of every order your friends place, for as long as they keep ordering.</p><a class="btn gold" href="refer.html">Get my link</a></div>' +
+    '<div class="rcard"><h3>Your free treat</h3><p>Order 3 days in a row and enjoy a free hotdog with a chilled Sprite, or two meat pies.</p><a class="btn ghost" href="wallet.html">See my progress</a></div></div></div></section>' +
 
     '<section class="quote"><div class="wrapx"><span></span><p>' + PHRASE + '.</p></div></section>' +
     '<section class="ctaband"><div class="wrapx"><h2>Hungry? Your table is ready.</h2><a class="btn gold" href="menu.html#all">Start your order</a></div></section>';
@@ -405,7 +409,7 @@ function renderMenu() {
   const names = GROUPS.filter((g) => items.some((i) => i.grp === g));
   const show = menuFilter === 'All' ? names : names.filter((g) => g === menuFilter);
   const chips = '<button class="fchip' + (menuFilter === 'All' ? ' on' : '') + '" data-filter="All">All</button>' + names.map((n) => '<button class="fchip' + (n === menuFilter ? ' on' : '') + '" data-filter="' + n + '">' + ic(GICON[n]) + n + '</button>').join('');
-  $('main').innerHTML = pagehead('Fresh daily · 12 noon to 10pm', 'Our Menu', 'Native, Continental, Snacks and Drinks. Takeaway packs are added for you.') +
+  $('main').innerHTML = pagehead('Fresh daily · 10am to 9pm', 'Our Menu', 'Native, Continental, Snacks and Drinks. Takeaway packs are added for you.') +
     '<div class="filters"><div class="wrapx fin">' + chips + '</div></div><div class="inner" style="padding-top:18px"><div class="wrapx">' + weatherBanner() + (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') + show.map(groupHtml).join('') + '</div></div>';
 }
 
@@ -422,7 +426,7 @@ function waLink() {
   plates.forEach((p) => lines.push(p.qty + ' x ' + p.name + ' plate (' + plateDesc(p) + ') - ' + naira(plateUnit(p) * p.qty)));
   Object.keys(cart).forEach((id) => { const i = byId(id); if (i) lines.push(cart[id] + ' x ' + i.name + ' - ' + naira(i.price * cart[id])); });
   const who = (profile && profile.name) || '';
-  const msg = 'Hello Swieetz Foods, I would like to order' + (isShopOpen() ? '' : ' for later (please deliver from 12 noon ' + laterDay() + ')') + ':\n' + lines.join('\n') + (t.packs ? '\nTakeaway packs x ' + t.packs + ': ' + naira(t.packs * PACK) : '') +
+  const msg = 'Hello Swieetz Foods, I would like to order' + (isShopOpen() ? '' : ' for later (please deliver from 10am ' + laterDay() + ')') + ':\n' + lines.join('\n') + (t.packs ? '\nTakeaway packs x ' + t.packs + ': ' + naira(t.packs * PACK) : '') +
     '\n' + (t.delivery ? 'Delivery to ' + (t.zone ? t.zone.name : '') + ': ' + naira(t.fee) + '\nAddress: ' + ls.get('swz_addr', '') : 'Pickup from the kitchen') +
     '\nTotal: ' + naira(t.total) + (who ? '\nName: ' + who : '');
   return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
@@ -441,7 +445,7 @@ function renderCheckout() {
     const feeText = !t.delivery ? 'Free' : t.zone ? naira(t.fee) : 'Choose your area';
     const addr = ls.get('swz_addr', '');
     const ready = !t.delivery || (t.zone && addr.trim());
-    body = (isShopOpen() ? '' : '<div class="wbanner">We are closed right now. Place your order for later and we will deliver from 12 noon ' + laterDay() + '.</div>') + '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
+    body = (isShopOpen() ? '' : '<div class="wbanner">We are closed right now. Place your order for later and we will deliver from 10am ' + laterDay() + '.</div>') + '<div class="twocol"><div class="card sum"><h2 class="ctitle">Your order</h2>' + rows +
       (t.packs ? '<div class="line" style="padding-top:12px"><span class="nm">Takeaway ' + (t.packs === 1 ? 'pack' : 'packs') + ' × ' + t.packs + '</span><span class="dots"></span><span class="pr">' + naira(t.packs * PACK) + '</span></div>' : '') +
       '<div class="line"><span class="nm">Delivery fee' + (t.delivery && t.zone ? ' · ' + esc(t.zone.name) : '') + '</span><span class="dots"></span><span class="pr">' + feeText + '</span></div>' +
       '<div class="line total"><span class="nm">Total</span><span class="dots"></span><span class="pr">' + naira(t.total) + '</span></div></div>' +
@@ -494,11 +498,11 @@ function renderPlan() {
   const slot = now < '17:00' ? 'L' : 'D';
   const tips = [];
   const goat = byName('Goat Meat Pepper Soup'), banga = byName('Banga Rice');
-  if (goat) tips.push(isOpen(goat, now) ? 'Goat meat pepper soup is available now, until 10pm.' : 'Goat meat pepper soup is served from 7pm to 10pm.');
+  if (goat) tips.push(isOpen(goat, now) ? 'Goat meat pepper soup is available now, until 9pm.' : 'Goat meat pepper soup is served from 5pm to 9pm.');
   if (banga && isOpen(banga, now)) tips.push('Banga rice is available until 4pm.');
   if (weather && weather.mode === 'cold') tips.push('It is cool in Warri today. A hot soup with swallow is a good choice.');
   if (weather && weather.mode === 'hot') tips.push('It is hot in Warri today. Add a chilled drink to your meal.');
-  if (!isShopOpen()) tips.push('We are closed right now. Order now and we will deliver from 12 noon ' + laterDay() + '.');
+  if (!isShopOpen()) tips.push('We are closed right now. Order now and we will deliver from 10am ' + laterDay() + '.');
   const sug = pickCombo(PLANS[goal][slot], today, true);
   let html = (flash ? '<div class="wbanner">' + esc(flash) + '</div>' : '') +
     '<div class="goals">' + Object.keys(GOALS).map((k) => '<button class="fchip' + (k === goal ? ' on' : '') + '" data-goal="' + k + '">' + GOALS[k] + '</button>').join('') + '</div>' +
@@ -570,13 +574,13 @@ function renderAccount() {
         '<label class="field"><span>Email</span><input id="f-email" type="email" autocomplete="email"></label>' +
         '<label class="field"><span>Password</span><input id="f-pw" type="password" autocomplete="current-password"></label>' + msg +
         '<div class="actions"><button class="btn pink" data-act="login">Log in</button><button class="btn outline" data-act="mode" data-m="signup">Create account</button></div></div>';
-    body = '<div class="twocol">' + form + '<div class="card gold"><h2 class="ctitle">Why join?</h2><ul class="plain"><li>Earn 10% food credit when friends order.</li><li>Get a free treat after 3 orders in a week.</li><li>Pick an avatar and get meal plans for your goals.</li><li>Rate your meals and save your details.</li></ul></div></div>';
+    body = '<div class="twocol">' + form + '<div class="card gold"><h2 class="ctitle">Why join?</h2><ul class="plain"><li>Earn 5% food credit when friends order.</li><li>Get a free treat after ordering 3 days in a row.</li><li>Pick an avatar and get meal plans for your goals.</li><li>Rate your meals and save your details.</li></ul></div></div>';
   } else {
     const name = (profile && profile.name) || '';
     const phone = (profile && profile.phone) || (user.user_metadata && user.user_metadata.phone) || '';
     const rcode = profile && profile.referral_code, rlink = rcode ? location.origin + '/?ref=' + rcode : '';
     const refCard = '<div class="card gold"><h2 class="ctitle">Your referral link</h2>' + (rcode
-      ? '<p class="note" style="margin-top:12px">Your code: <b>' + esc(rcode) + '</b>. Earn 10% food credit on every order your friends place.</p><div class="linkbox">' + esc(rlink) + '</div><div class="actions"><button class="btn pink" data-act="copy" data-link="' + esc(rlink) + '">Copy link</button><button class="btn outline" data-act="share" data-link="' + esc(rlink) + '">Share on WhatsApp</button></div>'
+      ? '<p class="note" style="margin-top:12px">Your code: <b>' + esc(rcode) + '</b>. Earn 5% food credit on every order your friends place.</p><div class="linkbox">' + esc(rlink) + '</div><div class="actions"><button class="btn pink" data-act="copy" data-link="' + esc(rlink) + '">Copy link</button><button class="btn outline" data-act="share" data-link="' + esc(rlink) + '">Share on WhatsApp</button></div>'
       : '<p>Your referral code is being set up. Refresh the page in a moment.</p>') + '</div>';
     body = '<div class="twocol"><div class="card"><h2 class="ctitle">My account</h2><div class="me" style="margin-top:14px"><div class="bigav">' + esc((profile && profile.avatar) || '🙂') + '</div><div><b>' + esc(name || 'Add your name below') + '</b><div class="note">' + esc(user.email || '') + '</div><div class="note">' + esc(phone) + '</div></div></div>' +
       '<p class="note" style="margin-top:16px">Pick an avatar</p><div class="avs">' + AVATARS.map((a) => '<button class="av' + (profile && profile.avatar === a ? ' on' : '') + '" data-av="' + a + '" aria-label="Choose avatar ' + a + '">' + a + '</button>').join('') + '</div>' +
@@ -606,14 +610,14 @@ async function renderWallet() {
   draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Food credit</h2><div class="balance"><div class="note">Your balance</div><div class="big">' + naira(bal) + '</div>' +
     '<div class="meter"><i style="width:' + pct + '%"></i></div><div>' + (left > 0 ? naira(left) + ' more to unlock. You can use credit on food once you reach ₦3,000.' : 'You can use your credit to pay for your next meal.') + '</div></div>' +
     '<p class="note">Food credit can only be spent on food. It cannot be withdrawn as cash.</p></div>' +
-    '<div class="card"><h2 class="ctitle">Weekly treat</h2><p style="margin:14px 0 0"><b>' + Math.min(orders, 3) + ' of 3 orders this week</b></p><div class="dotsrow">' + [0, 1, 2].map((i) => '<div class="dt' + (orders > i ? ' f' : '') + '"></div>').join('') + '</div>' +
-    '<p class="note">Any 3 orders in a week earns a free hotdog with a chilled Sprite, or two meat pies.</p></div></div>' +
+    '<div class="card"><h2 class="ctitle">Free treat</h2><p style="margin:14px 0 0"><b>' + Math.min(orders, 3) + ' of 3 days in a row</b></p><div class="dotsrow">' + [0, 1, 2].map((i) => '<div class="dt' + (orders > i ? ' f' : '') + '"></div>').join('') + '</div>' +
+    '<p class="note">Ordering 3 days in a row earns a free hotdog with a chilled Sprite, or two meat pies.</p></div></div>' +
     '<div class="card" style="margin-top:20px"><h2 class="ctitle">History</h2>' +
     (txs.length ? txs.map((x) => '<div class="tx line"><span class="nm">' + (labels[x.type] || x.type) + '<div class="note">' + fmtDate(x.created_at) + '</div></span><span class="dots"></span><span class="pr' + (x.amount > 0 ? ' good' : '') + '">' + (x.amount > 0 ? '+' : '−') + naira(Math.abs(x.amount)) + '</span></div>').join('') : '<p>No activity yet. Share your link and earn when friends order.</p>') + '</div>');
 }
 
 async function renderRefer() {
-  const draw = (body) => { $('main').innerHTML = pagehead('Share the Swieetz experience', 'Refer and earn', 'Earn 10% of the food value of every order your friends place, for as long as they keep ordering.') + inner(body); };
+  const draw = (body) => { $('main').innerHTML = pagehead('Share the Swieetz experience', 'Refer and earn', 'Earn 5% of the food value of every order your friends place, for as long as they keep ordering.') + inner(body); };
   if (!user) { draw(gate('Refer friends')); return; }
   const code = profile && profile.referral_code;
   if (!code) { draw('<div class="card"><p>Your referral code is not ready yet. Log out and log in again.</p></div>'); return; }
@@ -634,7 +638,7 @@ async function renderRefer() {
 function renderHow() {
   $('main').innerHTML = pagehead('Simple from start to finish', 'How it works', 'Ordering, signing up and earning bonuses at Swieetz Foods.') + inner('<div class="grid">' +
     '<div class="card"><h2 class="ctitle">Ordering</h2><ol class="steps">' +
-    '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 12 noon to 10pm. Outside those hours you can still order for later, and we deliver from 12 noon.</li>' +
+    '<li><b>Pick your food.</b> The menu is split into Native, Continental, Snacks and Drinks. We take orders from 10am to 9pm. Outside those hours you can still order for later, and we deliver from 10am.</li>' +
     '<li><b>Build your soup plate.</b> A soup plate is ₦2,500 (vegetable soup ₦3,000) and comes with two meats and two swallows, Eba or Akpu (Fufu). You can swap the meats for fried fish (₦3,500), or dried catfish or cow leg (₦5,000), and add extra swallows or proteins.</li>' +
     '<li><b>Delivery or pickup.</b> Delivery costs ₦1,200 in Ugbomro and Iteregbi, ₦1,500 in Okuokoko and UTI, and ₦2,000 in Otokutu, DSc roundabout, PTI, Osubi and Alegbo. Pickup has no delivery fee: collect from our kitchen in Ugbomro, Warri.</li>' +
     '<li><b>Takeaway packs.</b> Each plate of food comes in a takeaway pack for ₦300, added for you automatically. Snacks and drinks do not need one.</li>' +
@@ -643,10 +647,10 @@ function renderHow() {
     '<li><b>Rate your order.</b> Once your food is delivered, leave stars and a short comment. Reviews show your first name only.</li></ol></div>' +
     '<div class="card gold"><h2 class="ctitle">Signing up</h2><ol class="steps"><li>Open the Account page and enter your name, email, phone number and a password.</li><li>Confirm your email if we ask you to.</li><li>Pick an avatar. One account per phone number.</li><li>Invited by a friend? Open their link or type their referral code so they earn from your orders.</li></ol></div>' +
     '<div class="card"><h2 class="ctitle">Bonuses</h2><ul class="plain">' +
-    '<li><b>Refer and earn.</b> Share your personal link. You get 10% of the food value of every order your referrals place, for as long as they keep ordering.</li>' +
+    '<li><b>Refer and earn.</b> Share your personal link. You get 5% of the food value of every order your referrals place, for as long as they keep ordering.</li>' +
     '<li><b>Food credit.</b> Your earnings are food credit, not cash. Once you reach ₦3,000 you can use it to pay for a meal.</li>' +
-    '<li><b>Weekly treat.</b> Place any 3 orders in a week, however far apart, and choose a free hotdog with a chilled Sprite, or two meat pies.</li>' +
-    '<li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your weekly treat.</li>' +
+    '<li><b>Free treat.</b> Order on 3 days in a row and choose a free hotdog with a chilled Sprite, or two meat pies.</li>' +
+    '<li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your treat.</li>' +
     '<li>You cannot refer yourself.</li></ul></div>' +
     '<div class="card gold"><h2 class="ctitle">Is it safe?</h2><ul class="plain"><li>We never store your card details.</li><li>Your orders, credit and account changes are recorded, so any problem can be checked.</li></ul></div>' +
     '<div class="card"><h2 class="ctitle">Need help?</h2><p>Call or message us on WhatsApp: <a href="https://wa.me/' + WHATSAPP + '" style="font-weight:700">08135385076</a>. We are in Ugbomro, Warri.</p><p><i>' + PHRASE + '.</i></p></div></div>');
