@@ -95,6 +95,7 @@ let goal = ls.get('swz_goal', 'balanced');
 let flash = '', planCache = [], auth = { mode: 'signup', msg: '', bad: false };
 let bld = null, sheet = '', homeReviews = [];
 let follow = { title: '', list: [] };
+let credit = 0;
 const readHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return GROUPS.find((g) => g.toLowerCase() === h) || 'All'; };
 let menuFilter = readHash();
 const urlRef = (new URLSearchParams(location.search).get('ref') || '').trim();
@@ -111,9 +112,10 @@ const isOpen = (i, now) => { const t = isShopOpen() ? now : OPEN_AT; return t >=
 const laterDay = () => (nowLagos() < OPEN_AT ? 'today' : 'tomorrow');
 const availOk = () => '<span class="avail ok">' + (isShopOpen() ? 'Available now' : 'Order for later') + '</span>';
 const waLabel = () => (isShopOpen() ? 'Send order on WhatsApp' : 'Send order for later on WhatsApp');
-const noticeHtml = () => isShopOpen()
+const creditNotice = () => (credit >= 3000 ? '<div class="notice credit"><b>Your ₦3,000 credit is ready</b><span>Use it on your next order. New bonuses are paused until you do.</span></div>' : '');
+const noticeHtml = () => creditNotice() + (isShopOpen()
   ? '<div class="notice open"><b>We are open</b><span>Taking orders until 9pm.</span></div>'
-  : '<div class="notice shut"><b>We are closed</b><span>We open at 10am. You can still order for later, and we will deliver from 10am ' + laterDay() + '.</span></div>';
+  : '<div class="notice shut"><b>We are closed</b><span>We open at 10am. You can still order for later, and we will deliver from 10am ' + laterDay() + '.</span></div>');
 function updateNotice() { const n = $('notice'); if (n) n.innerHTML = noticeHtml(); }
 const hasMain = () => plates.length > 0 || Object.keys(cart).some((k) => { const m = byId(k); return m && !m.addon && m.category !== 'drink' && !m.needs_soup; });
 const needsPack = (i) => (i.grp === 'Native' || i.grp === 'Continental') && !i.addon && !i.needs_soup;
@@ -554,7 +556,9 @@ async function refreshUser() {
       const u2 = await db.from('profiles').update({ referral_code: code }).eq('id', user.id);
       if (!u2.error) profile.referral_code = code;
     }
-  }
+    try { const w = await db.from('wallet_balances').select('balance').eq('user_id', user.id).maybeSingle(); credit = (w.data && w.data.balance) || 0; } catch (e) { credit = 0; }
+  } else { credit = 0; }
+  updateNotice();
 }
 
 function renderAccount() {
@@ -607,8 +611,8 @@ async function renderWallet() {
   const orders = typeof l.data === 'number' ? l.data : 0;
   const labels = { cashback_earned: 'Referral cashback', cashback_spent: 'Used on an order', cashback_reversed: 'Cashback reversed' };
   const txs = t.data || [];
-  draw('<div class="twocol"><div class="card gold"><h2 class="ctitle">Food credit</h2><div class="balance"><div class="note">Your balance</div><div class="big">' + naira(bal) + '</div>' +
-    '<div class="meter"><i style="width:' + pct + '%"></i></div><div>' + (left > 0 ? naira(left) + ' more to unlock. You can use credit on food once you reach ₦3,000.' : 'You can use your credit to pay for your next meal.') + '</div></div>' +
+  draw((bal >= 3000 ? '<div class="wbanner">You have reached the ₦3,000 bonus cap. Use your credit on your next order to start earning again.</div>' : '') + '<div class="twocol"><div class="card gold"><h2 class="ctitle">Food credit</h2><div class="balance"><div class="note">Your balance</div><div class="big">' + naira(bal) + '</div>' +
+    '<div class="meter"><i style="width:' + pct + '%"></i></div><div>' + (left > 0 ? naira(left) + ' more to reach the ₦3,000 cap. You can use your credit once you reach it.' : '<b>You have reached the ₦3,000 cap.</b> Use your credit on your next order. New bonuses are paused until you do.') + '</div></div>' +
     '<p class="note">Food credit can only be spent on food. It cannot be withdrawn as cash.</p></div>' +
     '<div class="card"><h2 class="ctitle">Free treat</h2><p style="margin:14px 0 0"><b>' + Math.min(orders, 3) + ' of 3 days in a row</b></p><div class="dotsrow">' + [0, 1, 2].map((i) => '<div class="dt' + (orders > i ? ' f' : '') + '"></div>').join('') + '</div>' +
     '<p class="note">Ordering 3 days in a row earns a free hotdog with a chilled Sprite, or two meat pies.</p></div></div>' +
@@ -648,7 +652,7 @@ function renderHow() {
     '<div class="card gold"><h2 class="ctitle">Signing up</h2><ol class="steps"><li>Open the Account page and enter your name, email, phone number and a password.</li><li>Confirm your email if we ask you to.</li><li>Pick an avatar. One account per phone number.</li><li>Invited by a friend? Open their link or type their referral code so they earn from your orders.</li></ol></div>' +
     '<div class="card"><h2 class="ctitle">Bonuses</h2><ul class="plain">' +
     '<li><b>Refer and earn.</b> Share your personal link. You get 5% of the food value of every order your referrals place, for as long as they keep ordering.</li>' +
-    '<li><b>Food credit.</b> Your earnings are food credit, not cash. Once you reach ₦3,000 you can use it to pay for a meal.</li>' +
+    '<li><b>Food credit.</b> Your earnings are food credit, not cash. Your credit builds up to a ₦3,000 cap. Once you reach it you can use it on a meal, and new bonuses start again after you use it.</li>' +
     '<li><b>Free treat.</b> Order on 3 days in a row and choose a free hotdog with a chilled Sprite, or two meat pies.</li>' +
     '<li><b>Order for someone you love.</b> People who are not on Swieetz do not earn bonuses from these orders, but the order still counts toward your treat.</li>' +
     '<li>You cannot refer yourself.</li></ul></div>' +
