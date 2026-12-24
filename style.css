@@ -218,6 +218,7 @@ input:focus,select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 
 .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;padding:9px 16px;font-size:14px;text-align:center}
 .notice b{font-weight:700}
 .notice.open{background:#e5f6ec;color:#14633b;border-bottom:1px solid #bfe5cf}
+.notice.credit{background:#fbe6ee;color:var(--rose);border-bottom:1px solid #f0c2d3}
 .notice.shut{background:var(--gsoft);color:var(--ink);border-bottom:1px solid var(--gold)}
 
 /* item links */
